@@ -3,37 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DebateEngine - Multi-Agent Analysis System</title>
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#fafaf8">
+    <meta name="description" content="DebateEngine Lab — Interactive multi-agent critique, defense, and blind-judge quorum workbench by Zhentong (Tony) Ye.">
+    <title>DebateEngine Lab — Zhentong (Tony) Ye</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
     <style>
-        * {
+        :root {
+            color-scheme: light;
+            /* Sunlit Paper 2.0 Core Surfaces & Ink */
+            --sheet: #fafaf8;
+            --elevated: #fdfdfb;
+            --surface: #f3f3ef;
+            --surface-2: #ecece6;
+            --ink: #121417;
+            --body: #252830;
+            --muted: #555b68;
+            --line-subtle: #e4e4df;
+            --line: #d5d5ce;
+            --line-strong: #9e9e96;
+
+            /* Brand & Printmaking Mineral Accents */
+            --blue: #002fa7;
+            --blue-deep: #001f75;
+            --blue-wash: #ebf0fc;
+            --cinnabar: #9e3b28;
+            --cinnabar-wash: #faf1ef;
+            --celadon: #155e4a;
+            --celadon-wash: #edf6f3;
+            --brass: #7d5612;
+            --brass-wash: #f8f3e7;
+            --graphite: #495163;
+            --graphite-wash: #f2f3f6;
+            --prussian: #1d4996;
+            --slate: #334268;
+
+            /* Semantic Aliases */
+            --primary: var(--blue);
+            --primary-dark: var(--blue-deep);
+            --secondary: var(--celadon);
+            --accent: var(--brass);
+
+            /* Typography & Rhythm */
+            --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Menlo, Monaco, monospace;
+            --radius: 8px;
+            --radius-sm: 6px;
+            --radius-pill: 9999px;
+            --shadow-paper: 0 1px 2px rgba(18, 20, 23, 0.04);
+            --shadow-card: 0 2px 8px rgba(18, 20, 23, 0.05);
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+            --measure: 1360px;
+            --gutter: clamp(16px, 3vw, 32px);
+        }
+
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        :root {
-            --primary: #3b82f6;
-            --primary-light: #60a5fa;
-            --primary-dark: #2563eb;
-            --secondary: #10b981;
-            --accent: #f59e0b;
-            --background: #121212;
-            --surface: #1e1e1e;
-            --text: #e0e0e0;
-            --text-secondary: #a0a0a0;
-            --border: #333333;
-            --shadow: 0 1px 3px rgba(0,0,0,0.3);
-            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.5);
-            --radius: 8px;
-            --transition: all 0.2s ease-in-out;
+        html {
+            background: var(--sheet);
+            color: var(--body);
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: var(--font-sans);
+            font-size: 15px;
             line-height: 1.6;
-            color: var(--text);
-            background: var(--background);
+            color: var(--body);
+            background: var(--sheet);
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection {
+            background: var(--blue-wash);
+            color: var(--ink);
+        }
+
+        :is(a, button, select, textarea, [tabindex]):focus-visible {
+            outline: 2px solid var(--blue);
+            outline-offset: 3px;
+        }
+
+        :is(a, button) {
+            touch-action: manipulation;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
         }
 
         .container {
@@ -42,273 +113,508 @@
             min-height: 100vh;
         }
 
-        /* Header */
-        header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
-            padding: 1rem 2rem;
-            box-shadow: var(--shadow-lg);
+        /* ============================================
+           Unified Portfolio Ecosystem Masthead
+           ============================================ */
+        .ecosystem-masthead {
+            background: var(--elevated);
+            border-top: 2px solid var(--blue);
+            border-bottom: 1px solid var(--line);
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 120;
         }
 
-        .header-content {
+        .masthead-inner {
+            max-width: var(--measure);
+            margin: 0 auto;
+            padding: 4px var(--gutter);
             display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px 20px;
+        }
+
+        .masthead-signature {
+            display: inline-flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 44px;
+            align-content: center;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .masthead-home {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            color: var(--ink);
+            text-decoration: none;
+            transition: color 180ms var(--ease-out), transform 140ms var(--ease-out);
+        }
+
+        .masthead-home:active {
+            transform: scale(0.97);
+        }
+
+        .masthead-sep {
+            color: var(--line-strong);
+            font-weight: 400;
+            user-select: none;
+        }
+
+        .masthead-lab {
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--blue);
+            letter-spacing: 0.01em;
+        }
+
+        .masthead-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 16px;
+        }
+
+        .masthead-nav a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 6px;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--body);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+        }
+
+        .masthead-nav a:active {
+            transform: scale(0.97);
+        }
+
+        /* ============================================
+           Editorial Framing & Workbench Controls Header
+           ============================================ */
+        .lab-intro {
+            background: var(--sheet);
+            border-bottom: 1px solid var(--line-subtle);
+        }
+
+        .lab-intro-inner {
+            max-width: var(--measure);
+            margin: 0 auto;
+            padding: 14px var(--gutter) 12px;
+            display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            max-width: 1400px;
-            margin: 0 auto;
+            gap: 12px 24px;
+        }
+
+        .lab-framing {
+            max-width: 720px;
+        }
+
+        .lab-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--blue);
+            margin-bottom: 3px;
+        }
+
+        .lab-title-row {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-bottom: 4px;
         }
 
         .logo {
-            font-size: 1.5rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
+            font-family: var(--font-display);
+            font-size: clamp(23px, 2.5vw, 28px);
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
+            color: var(--ink);
+            display: inline-flex;
+            align-items: baseline;
+            gap: 10px;
             position: relative;
         }
 
         .version-badge {
-            position: absolute;
-            top: -8px;
-            right: -60px;
-            background: rgba(255,255,255,0.2);
-            padding: 0.25rem 0.5rem;
-            border-radius: 12px;
-            font-size: 0.7rem;
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            padding: 2px 8px;
+            border-radius: var(--radius-pill);
+            letter-spacing: 0;
+            transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out);
         }
 
-        .logo:hover .version-badge {
-            opacity: 1;
+        .lab-description {
+            font-size: 14.5px;
+            line-height: 1.55;
+            color: var(--body);
+            max-width: 68ch;
         }
 
+        .role-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid transparent;
+        }
+
+        .role-pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .role-pill.critic {
+            background: var(--cinnabar-wash);
+            color: var(--cinnabar);
+            border-color: rgba(158, 59, 40, 0.22);
+        }
+        .role-pill.critic .role-pill-dot { background: var(--cinnabar); }
+
+        .role-pill.consensus {
+            background: var(--celadon-wash);
+            color: var(--celadon);
+            border-color: rgba(21, 94, 74, 0.22);
+        }
+        .role-pill.consensus .role-pill-dot { background: var(--celadon); }
+
+        .role-pill.judge {
+            background: var(--brass-wash);
+            color: var(--brass);
+            border-color: rgba(125, 86, 18, 0.24);
+        }
+        .role-pill.judge .role-pill-dot { background: var(--brass); }
+
+        /* Controls Bar inside Intro */
         .header-info {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 1.5rem;
-            font-size: 0.9rem;
-        }
-
-        .model-badge {
-            background: rgba(255,255,255,0.2);
-            padding: 0.375rem 0.75rem;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.85rem;
+            gap: 10px;
+            background: var(--surface);
+            padding: 10px 12px;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
         }
 
         .model-selector {
-            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .control-micro-label {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            padding-left: 2px;
         }
 
         .model-select {
-            background: rgba(255,255,255,0.2);
-            color: white;
-            border: 1px solid rgba(255,255,255,0.3);
-            border-radius: 20px;
-            padding: 0.375rem 0.75rem;
-            font-size: 0.85rem;
+            min-height: 44px;
+            background: var(--elevated);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            padding: 8px 12px;
+            font-family: var(--font-sans);
+            font-size: 13.5px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.2s ease;
-            min-width: 180px;
-        }
-
-        .model-select:hover {
-            background: rgba(255,255,255,0.3);
-            border-color: rgba(255,255,255,0.5);
+            min-width: 175px;
+            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
         }
 
         .model-select:focus {
             outline: none;
-            box-shadow: 0 0 0 2px rgba(255,255,255,0.4);
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px var(--blue-wash);
         }
 
         .model-select option {
-            background: #3b82f6;
-            color: white;
-            padding: 0.5rem;
+            background: var(--elevated);
+            color: var(--ink);
         }
 
-        /* Main Content */
+        .header-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .model-badge {
+            background: var(--elevated);
+            color: var(--graphite);
+            border: 1px solid var(--line-subtle);
+            padding: 6px 10px;
+            border-radius: var(--radius-pill);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        /* ============================================
+           Main Workbench
+           ============================================ */
         main {
             flex: 1;
             display: flex;
-            max-width: 1400px;
+            max-width: var(--measure);
             margin: 0 auto;
             width: 100%;
-            overflow: hidden;
+            padding: 14px var(--gutter) 24px;
+            gap: 18px;
+            align-items: flex-start;
         }
 
         /* Sidebar */
         .sidebar {
-            width: 320px;
-            background: var(--surface);
-            border-right: 1px solid var(--border);
-            padding: 2rem;
-            overflow-y: auto;
+            width: 300px;
+            flex-shrink: 0;
             display: flex;
             flex-direction: column;
-            gap: 2rem;
+            gap: 12px;
         }
 
         .sidebar-section {
-            background: var(--background);
+            background: var(--elevated);
             border-radius: var(--radius);
-            padding: 1.5rem;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
+            padding: 14px;
+            box-shadow: var(--shadow-paper);
+            border: 1px solid var(--line);
         }
 
         .sidebar-section h3 {
-            margin-bottom: 1rem;
-            color: var(--primary);
-            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--ink);
+            font-family: var(--font-display);
+            font-size: 17px;
             font-weight: 600;
+            letter-spacing: -0.01em;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--line-subtle);
         }
 
         /* Flow Diagram */
         .flow-diagram {
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 7px;
         }
 
         .flow-step {
             display: flex;
             align-items: flex-start;
-            gap: 1rem;
-            padding: 1rem;
-            background: var(--background);
-            border-radius: var(--radius);
-            border-left: 3px solid var(--primary);
-            transition: var(--transition);
-            box-shadow: var(--shadow);
+            gap: 10px;
+            padding: 8px 10px;
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line-subtle);
+            border-left: 3px solid var(--blue);
+            transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
         }
 
-        .flow-step:hover {
-            transform: translateX(4px);
-            box-shadow: var(--shadow-lg);
+        .flow-step[data-role="critic"],
+        .flow-step[data-role="con"] {
+            border-left-color: var(--cinnabar);
+        }
+
+        .flow-step[data-role="judge"] {
+            border-left-color: var(--brass);
+        }
+
+        .flow-step[data-role="consensus"] {
+            border-left-color: var(--celadon);
         }
 
         .flow-step.active {
-            border-left-color: var(--secondary);
-            background: rgba(16, 185, 129, 0.05);
+            border-color: var(--celadon);
+            border-left-color: var(--celadon);
+            background: var(--celadon-wash);
         }
 
         .flow-step-icon {
-            font-size: 1.25rem;
-            width: 40px;
-            height: 40px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            width: 28px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: var(--primary);
-            color: white;
+            background: var(--blue-wash);
+            color: var(--blue);
+            border: 1px solid rgba(0, 47, 167, 0.2);
             border-radius: 50%;
             flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .flow-step[data-role="critic"] .flow-step-icon,
+        .flow-step[data-role="con"] .flow-step-icon {
+            background: var(--cinnabar-wash);
+            color: var(--cinnabar);
+            border-color: rgba(158, 59, 40, 0.25);
+        }
+
+        .flow-step[data-role="judge"] .flow-step-icon {
+            background: var(--brass-wash);
+            color: var(--brass);
+            border-color: rgba(125, 86, 18, 0.28);
+        }
+
+        .flow-step[data-role="consensus"] .flow-step-icon {
+            background: var(--celadon-wash);
+            color: var(--celadon);
+            border-color: rgba(21, 94, 74, 0.25);
         }
 
         .flow-step.active .flow-step-icon {
-            background: var(--secondary);
+            background: var(--celadon);
+            color: #ffffff;
+            border-color: var(--celadon);
         }
 
         .flow-step-content h4 {
-            font-size: 0.95rem;
+            font-size: 13.5px;
             font-weight: 600;
-            margin-bottom: 0.25rem;
-            color: var(--text);
+            margin-bottom: 2px;
+            color: var(--ink);
         }
 
         .flow-step-content p {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            line-height: 1.4;
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.45;
         }
 
         /* System Metrics */
         .metrics {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-            margin-top: 1rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
         }
 
         .metric-card {
-            background: var(--background);
-            padding: 1.25rem;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-            transition: var(--transition);
-        }
-
-        .metric-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
+            background: var(--surface);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--line-subtle);
+            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
         }
 
         .metric-header {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.5rem;
+            flex-direction: column;
+            gap: 4px;
         }
 
         .metric-name {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
+            font-size: 11.5px;
+            color: var(--muted);
             font-weight: 500;
         }
 
         .metric-value {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary);
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--blue);
+            line-height: 1.2;
         }
 
         .metric-unit {
-            font-size: 0.75rem;
-            color: var(--text-secondary);
-            margin-left: 0.25rem;
+            font-size: 12px;
+            color: var(--muted);
+            margin-left: 2px;
+            font-weight: 500;
         }
 
-        /* Chat Container */
+        /* Chat Workbench Container */
         .chat-container {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            background: var(--background);
+            background: var(--elevated);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-paper);
+            overflow: hidden;
         }
 
         .chat-messages {
-            flex: 1;
-            padding: 2rem;
+            flex: 0 1 auto;
+            min-height: 120px;
+            max-height: 440px;
+            padding: 16px 20px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 1.5rem;
-            background: linear-gradient(to bottom, var(--surface) 0%, var(--background) 100%);
+            gap: 12px;
+            background: var(--sheet);
         }
 
         .message {
-            max-width: 70%;
-            animation: slideIn 0.3s ease-out;
+            max-width: 84%;
+            animation: slideIn 220ms var(--ease-out);
         }
 
         @keyframes slideIn {
             from {
                 opacity: 0;
-                transform: translateY(10px);
+                transform: translateY(8px);
             }
             to {
                 opacity: 1;
@@ -325,94 +631,212 @@
         }
 
         .message-content {
-            padding: 1.25rem;
+            padding: 16px 18px;
             border-radius: var(--radius);
             position: relative;
-            box-shadow: var(--shadow);
+            background: var(--elevated);
+            border: 1px solid var(--line);
+            border-left: 3px solid var(--blue);
+            box-shadow: var(--shadow-paper);
+            color: var(--body);
         }
 
         .user-message .message-content {
-            background: var(--primary);
-            color: white;
-            border-bottom-right-radius: 4px;
+            background: var(--blue);
+            color: #ffffff;
+            border: 1px solid var(--blue-deep);
+            border-left: 1px solid var(--blue-deep);
+            border-bottom-right-radius: 3px;
         }
 
         .agent-message.critic .message-content {
-            background: #1e293b;
-            border-left: 4px solid var(--secondary);
-            border-bottom-left-radius: 4px;
+            background: var(--cinnabar-wash);
+            border-color: rgba(158, 59, 40, 0.22);
+            border-left: 4px solid var(--cinnabar);
+            border-bottom-left-radius: 3px;
         }
 
         .agent-message.devil-advocate .message-content {
-            background: #2d1d1e;
-            border-left: 4px solid #ef4444;
-            border-bottom-left-radius: 4px;
+            background: var(--cinnabar-wash);
+            border-color: rgba(158, 59, 40, 0.34);
+            border-left: 4px solid var(--cinnabar);
+            border-bottom-left-radius: 3px;
         }
 
         .agent-message.judge .message-content {
-            background: #2d2a1e;
-            border-left: 4px solid var(--accent);
-            border-bottom-left-radius: 4px;
+            background: var(--brass-wash);
+            border-color: rgba(125, 86, 18, 0.28);
+            border-left: 4px solid var(--brass);
+            border-bottom-left-radius: 3px;
+        }
+
+        .agent-message.consensus .message-content {
+            background: var(--celadon-wash);
+            border-color: rgba(21, 94, 74, 0.26);
+            border-left: 4px solid var(--celadon);
+            border-bottom-left-radius: 3px;
         }
 
         .message-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 0.75rem;
-            font-size: 0.8rem;
+            gap: 12px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
         }
 
         .message-role {
-            font-weight: 600;
-            display: flex;
+            font-weight: 700;
+            display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 6px;
+            color: var(--ink);
+        }
+
+        .agent-message.critic .message-role,
+        .agent-message.devil-advocate .message-role {
+            color: var(--cinnabar);
+        }
+
+        .agent-message.judge .message-role {
+            color: var(--brass);
+        }
+
+        .agent-message.consensus .message-role {
+            color: var(--celadon);
+        }
+
+        .user-message .message-role {
+            color: #ffffff;
         }
 
         .message-meta {
-            color: var(--text-secondary);
-            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            color: var(--muted);
+            font-size: 11.5px;
         }
 
         .user-message .message-meta {
-            color: rgba(255, 255, 255, 0.7);
+            color: rgba(255, 255, 255, 0.78);
         }
 
         .message-body {
-            margin-bottom: 0.75rem;
-            line-height: 1.5;
+            line-height: 1.6;
+            font-size: 14.5px;
+            overflow-wrap: anywhere;
+        }
+
+        .message-body p {
+            margin: 0;
+        }
+
+        .message-body pre {
+            white-space: pre-wrap;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .critique-card {
+            background: var(--elevated);
+            border: 1px solid rgba(158, 59, 40, 0.2);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13.5px;
+        }
+
+        .consensus-verdict {
+            background: var(--celadon-wash);
+            border: 1px solid rgba(21, 94, 74, 0.25);
+            border-left: 3px solid var(--celadon);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            margin-top: 6px;
+        }
+
+        .consensus-verdict h4 {
+            color: var(--celadon);
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .quorum-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 10px 0 12px;
+        }
+
+        .quorum-stat {
+            background: var(--elevated);
+            border: 1px solid var(--line-subtle);
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+        }
+
+        .quorum-stat-label {
+            display: block;
+            font-size: 11px;
+            font-family: var(--font-mono);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin-bottom: 3px;
+        }
+
+        .quorum-stat-val {
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .quorum-stat-val.accent {
+            color: var(--blue);
+            font-family: var(--font-mono);
+            font-size: 17px;
         }
 
         .message-thought {
-            background: rgba(255,255,255,0.05);
-            padding: 0.75rem;
-            border-radius: var(--radius);
-            margin-top: 0.75rem;
-            font-style: italic;
-            font-size: 0.9rem;
-            border-left: 3px solid rgba(255,255,255,0.1);
+            background: var(--elevated);
+            padding: 12px 14px;
+            border-radius: var(--radius-sm);
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--muted);
+            border: 1px solid var(--line-subtle);
+            border-left: 3px solid var(--line-strong);
+        }
+
+        .message-thought h5 {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--brass);
+            margin-bottom: 6px;
         }
 
         .user-message .message-thought {
-            background: rgba(255,255,255,0.1);
-            border-left-color: rgba(255,255,255,0.3);
+            background: rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.9);
+            border-color: rgba(255, 255, 255, 0.25);
         }
 
         /* Chat Input Area */
         .chat-input-area {
-            padding: 2rem;
-            border-top: 1px solid var(--border);
-            background: var(--background);
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            padding: 16px 20px 18px;
+            border-top: 1px solid var(--line);
+            background: var(--elevated);
         }
 
         .input-container {
             display: flex;
-            gap: 1rem;
+            gap: 12px;
             align-items: flex-end;
-            max-width: 1000px;
-            margin: 0 auto;
         }
 
         .input-textarea {
@@ -421,150 +845,153 @@
 
         .input-textarea textarea {
             width: 100%;
-            padding: 1.25rem;
-            border: 2px solid var(--border);
+            padding: 12px 14px;
+            border: 1px solid var(--line);
             border-radius: var(--radius);
             resize: vertical;
-            min-height: 120px;
-            font-family: inherit;
-            font-size: 1rem;
-            transition: var(--transition);
-            background: var(--surface);
-            color: var(--text);
+            min-height: 92px;
+            font-family: var(--font-mono);
+            font-size: 13.5px;
+            line-height: 1.55;
+            background: var(--sheet);
+            color: var(--ink);
+            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+        }
+
+        .input-textarea textarea::placeholder {
+            color: var(--muted);
+            font-family: var(--font-sans);
         }
 
         .input-textarea textarea:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+            background: var(--elevated);
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px var(--blue-wash);
         }
 
         .input-actions {
             display: flex;
             flex-direction: column;
-            gap: 0.75rem;
-        }
-
-        .task-selector {
-            margin-bottom: 0.5rem;
+            gap: 10px;
+            width: 210px;
+            flex-shrink: 0;
         }
 
         .task-selector select {
-            padding: 0.75rem;
-            border: 2px solid var(--border);
-            border-radius: var(--radius);
-            font-size: 0.9rem;
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 13.5px;
+            font-weight: 500;
             background: var(--surface);
-            color: var(--text);
-            transition: var(--transition);
-            min-width: 180px;
+            color: var(--ink);
+            cursor: pointer;
+            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
         }
 
         .task-selector select:focus {
             outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px var(--blue-wash);
         }
 
         .send-btn {
-            padding: 0.75rem 1.75rem;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: var(--radius);
+            min-height: 46px;
+            padding: 10px 20px;
+            background: var(--blue);
+            color: #ffffff;
+            border: 1px solid var(--blue);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 14px;
             font-weight: 600;
             cursor: pointer;
-            transition: var(--transition);
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
-            min-width: 180px;
             justify-content: center;
-        }
-
-        .send-btn:hover {
-            background: var(--primary-dark);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-            transform: translateY(-1px);
+            gap: 8px;
+            transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out);
         }
 
         .send-btn:active {
-            transform: translateY(0);
+            transform: scale(0.97);
         }
 
         .send-btn:disabled {
-            background: #9ca3af;
+            background: var(--line-strong);
+            border-color: var(--line-strong);
+            color: var(--elevated);
             cursor: not-allowed;
             transform: none;
-            box-shadow: none;
         }
 
         /* Preset Inputs */
         .preset-inputs {
-            margin-top: 2rem;
-            max-width: 1000px;
-            margin-left: auto;
-            margin-right: auto;
-            padding: 0 2rem;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--line-subtle);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 10px;
         }
 
         .preset-inputs h4 {
-            font-size: 0.95rem;
-            margin-bottom: 1rem;
-            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
             font-weight: 600;
         }
 
         .preset-buttons {
             display: flex;
-            gap: 1rem;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .preset-btn {
-            padding: 0.75rem 1.5rem;
+            min-height: 44px;
+            padding: 8px 14px;
             background: var(--surface);
-            color: var(--text);
-            border: 2px solid var(--border);
-            border-radius: var(--radius);
-            font-size: 0.85rem;
-            cursor: pointer;
-            transition: var(--transition);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 13px;
             font-weight: 500;
-        }
-
-        .preset-btn:hover {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-            transform: translateY(-1px);
+            cursor: pointer;
+            transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
         }
 
         .preset-btn:active {
-            transform: translateY(0);
+            transform: scale(0.97);
         }
 
         /* Loading */
         .loading {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            padding: 1.5rem;
-            background: var(--surface);
+            gap: 14px;
+            padding: 16px;
+            background: var(--elevated);
             border-radius: var(--radius);
-            margin: 1rem 0;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
+            border: 1px solid var(--line);
         }
 
         .loading-spinner {
-            width: 28px;
-            height: 28px;
-            border: 3px solid #333333;
-            border-top: 3px solid var(--primary);
+            width: 24px;
+            height: 24px;
+            border: 2.5px solid var(--line);
+            border-top: 2.5px solid var(--blue);
             border-radius: 50%;
-            animation: spin 1s linear infinite;
+            animation: spin 0.9s linear infinite;
+            flex-shrink: 0;
         }
 
         @keyframes spin {
@@ -573,194 +1000,308 @@
         }
 
         .loading-text {
-            font-size: 0.95rem;
-            color: var(--text-secondary);
+            font-size: 13.5px;
+            color: var(--muted);
         }
 
         /* Status Bar */
         .status-bar {
             background: var(--surface);
-            padding: 1rem 2rem;
-            border-top: 1px solid var(--border);
-            font-size: 0.85rem;
-            color: var(--text-secondary);
+            padding: 11px 20px;
+            border-top: 1px solid var(--line);
+            font-size: 12.5px;
+            color: var(--muted);
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 -1px 5px rgba(0,0,0,0.05);
+            gap: 8px 16px;
         }
 
         .status-left {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
-            gap: 1.5rem;
+            gap: 8px 18px;
         }
 
         .heartbeat-status {
-            font-size: 0.8rem;
+            font-family: var(--font-mono);
+            font-size: 12px;
             font-weight: 500;
-            transition: all 0.3s ease;
+            transition: color 180ms var(--ease-out);
         }
 
         .status-indicator {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 8px;
+            font-weight: 500;
+            color: var(--body);
         }
 
         .status-dot {
-            width: 10px;
-            height: 10px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background: var(--secondary);
-            animation: pulse 2s infinite;
+            background: var(--celadon);
+            animation: pulse 2.2s infinite;
         }
 
         @keyframes pulse {
-            0% {
+            0%, 100% {
                 transform: scale(1);
                 opacity: 1;
             }
             50% {
                 transform: scale(1.2);
-                opacity: 0.7;
+                opacity: 0.65;
             }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
+        }
+
+        .status-right {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
         }
 
         /* Typing Indicator */
         .typing-indicator {
             display: flex;
-            gap: 0.25rem;
+            gap: 4px;
             align-items: center;
+            margin-top: 4px;
         }
 
         .typing-dot {
-            width: 8px;
-            height: 8px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background: var(--text-secondary);
+            background: var(--muted);
             animation: typing 1.4s infinite ease-in-out both;
         }
 
-        .typing-dot:nth-child(1) {
-            animation-delay: -0.32s;
-        }
-
-        .typing-dot:nth-child(2) {
-            animation-delay: -0.16s;
-        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
 
         @keyframes typing {
-            0%, 80%, 100% {
-                transform: scale(0);
+            0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ============================================
+           Planetary Return Footer
+           ============================================ */
+        .planetary-footer {
+            background: var(--surface);
+            border-top: 1px solid var(--line);
+            margin-top: auto;
+        }
+
+        .planetary-footer-inner {
+            max-width: var(--measure);
+            margin: 0 auto;
+            padding: 16px var(--gutter);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 24px;
+            font-size: 13.5px;
+            color: var(--muted);
+        }
+
+        .footer-identity {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .footer-identity strong {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--ink);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 16px;
+        }
+
+        .footer-links a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 0 4px;
+            color: var(--blue);
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 180ms var(--ease-out), transform 140ms var(--ease-out);
+        }
+
+        .footer-links a:active {
+            transform: scale(0.97);
+        }
+
+        /* Hover interactions strictly behind fine-pointer media query */
+        @media (hover: hover) and (pointer: fine) {
+            .masthead-home:hover {
+                color: var(--blue);
             }
-            40% {
-                transform: scale(1);
+            .masthead-nav a:hover {
+                color: var(--blue);
+                background: var(--blue-wash);
+            }
+            .model-select:hover,
+            .task-selector select:hover {
+                border-color: var(--line-strong);
+            }
+            .flow-step:hover {
+                border-color: var(--line-strong);
+                transform: translateX(2px);
+            }
+            .metric-card:hover {
+                border-color: var(--line-strong);
+                background: var(--elevated);
+            }
+            .send-btn:hover:not(:disabled) {
+                background: var(--blue-deep);
+                border-color: var(--blue-deep);
+                box-shadow: var(--shadow-card);
+            }
+            .preset-btn:hover {
+                background: var(--blue-wash);
+                border-color: var(--blue);
+                color: var(--blue);
+            }
+            .footer-links a:hover {
+                color: var(--blue-deep);
+                text-decoration: underline;
+                text-underline-offset: 4px;
+            }
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
             }
         }
 
         /* Responsive Design */
+        @media (max-width: 1024px) {
+            main {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
         @media (max-width: 768px) {
             .sidebar {
-                display: none;
+                grid-template-columns: 1fr;
             }
-
-            .header-content {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 1rem;
-            }
-
             .header-info {
-                flex-wrap: wrap;
-                gap: 0.75rem;
+                width: 100%;
             }
-
+            .model-select {
+                width: 100%;
+                min-width: 0;
+            }
             .chat-messages {
-                padding: 1.5rem;
+                padding: 16px;
             }
-
             .message {
-                max-width: 85%;
+                max-width: 92%;
             }
-
+            .chat-input-area {
+                padding: 16px;
+            }
             .input-container {
                 flex-direction: column;
                 align-items: stretch;
             }
-
             .input-actions {
+                width: 100%;
                 flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
+                align-items: stretch;
             }
-
             .task-selector {
-                margin-bottom: 0;
                 flex: 1;
             }
-
-            .task-selector select {
-                min-width: auto;
-            }
-
             .send-btn {
-                flex-shrink: 0;
                 min-width: 120px;
             }
-
             .preset-buttons {
-                flex-direction: column;
-            }
-
-            .preset-btn {
                 width: 100%;
+            }
+            .preset-btn {
+                flex: 1 1 auto;
                 text-align: center;
-            }
-
-            .status-left {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.5rem;
-            }
-        }
-
-        @media (max-width: 1024px) {
-            .sidebar {
-                width: 280px;
-                padding: 1.5rem;
-            }
-
-            .chat-messages {
-                padding: 1.5rem;
-            }
-
-            .chat-input-area {
-                padding: 1.5rem;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <header>
-            <div class="header-content">
-                <div class="logo" tabindex="0" role="group" aria-label="DebateEngine logo">
-                    🎯 DebateEngine
-                    <div class="version-badge" aria-label="Version v0.2.0-20260419-e7a4410" title="Version v0.2.0-20260419-e7a4410">v0.2.0-20260419-e7a4410</div>
+        <!-- Unified Portfolio Ecosystem Masthead -->
+        <header class="ecosystem-masthead">
+            <div class="masthead-inner">
+                <div class="masthead-signature">
+                    <a class="masthead-home" href="https://1235357.github.io/" target="_top">Zhentong (Tony) Ye</a>
+                    <span class="masthead-sep" aria-hidden="true">/</span>
+                    <span class="masthead-lab">DebateEngine Lab</span>
                 </div>
+                <nav class="masthead-nav" aria-label="Portfolio ecosystem navigation">
+                    <a href="https://1235357.github.io/projects/debate-engine.html">← Case Study</a>
+                    <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine.html" target="_blank" rel="noopener noreferrer">Engineering Notes ↗</a>
+                    <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
+                    <a href="https://1235357.github.io/" target="_top">Portfolio →</a>
+                    <a href="https://github.com/1235357/debate-engine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Problem Framing & Lab Controls -->
+        <section class="lab-intro" aria-label="Lab overview and runtime controls">
+            <div class="lab-intro-inner">
+                <div class="lab-framing">
+                    <div class="lab-kicker">Interactive Multi-Agent Evaluation Workbench</div>
+                    <div class="lab-title-row">
+                        <h1 class="logo" tabindex="0">
+                            DebateEngine
+                            <span class="version-badge" aria-label="Version v0.2" title="DebateEngine v0.2">v0.2</span>
+                        </h1>
+                    </div>
+                    <p class="lab-description">Single-pass LLM reviews often overlook hidden defects because one model rarely challenges its own first judgment. Submit code, a RAG answer, or an architecture proposal below, or try a preset, to test multi-agent critique, devil's-advocate challenges, and blind-judge quorum scoring.</p>
+                    <div class="role-legend" aria-label="Agent role color key">
+                        <span class="role-pill critic"><span class="role-pill-dot" aria-hidden="true"></span>Critic / Con</span>
+                        <span class="role-pill consensus"><span class="role-pill-dot" aria-hidden="true"></span>Defender / Consensus</span>
+                        <span class="role-pill judge"><span class="role-pill-dot" aria-hidden="true"></span>Blind Judge / Quorum</span>
+                    </div>
+                </div>
+
                 <div class="header-info">
                     <div class="model-selector">
+                        <label class="control-micro-label" for="model-select">Model</label>
                         <select id="model-select" class="model-select" aria-label="Select LLM model">
                             <option value="z-ai/glm4.7">NVIDIA z-ai/glm4.7</option>
                             <option value="minimaxai/minimax-m2.7">NVIDIA minimax-m2.7</option>
                         </select>
                     </div>
                     <div class="model-selector">
+                        <label class="control-micro-label" for="heartbeat-interval">Keep-Alive</label>
                         <select id="heartbeat-interval" class="model-select" aria-label="Select heartbeat interval">
                             <option value="300000" selected>5 minutes</option>
                             <option value="600000">10 minutes</option>
@@ -768,84 +1309,82 @@
                             <option value="900000">15 minutes</option>
                         </select>
                     </div>
-                    <div class="model-badge">
-                        🌐 Real-time API
-                    </div>
-                    <div class="model-badge">
-                        ⚡ Low Latency
+                    <div class="header-badges">
+                        <div class="model-badge">Real-time API</div>
+                        <div class="model-badge">Blind Quorum</div>
                     </div>
                 </div>
             </div>
-        </header>
+        </section>
 
         <main>
             <aside class="sidebar">
                 <div class="sidebar-section">
-                    <h3>🔄 Multi-Agent Flow</h3>
+                    <h3>Multi-Agent Flow</h3>
                     <div class="flow-diagram">
-                        <div class="flow-step" id="flow-step-1">
+                        <div class="flow-step" id="flow-step-1" data-role="input">
                             <div class="flow-step-icon">1</div>
                             <div class="flow-step-content">
                                 <h4>Input Analysis</h4>
-                                <p>User submits content for review</p>
+                                <p>User submits code, RAG output, or proposal for review</p>
                             </div>
                         </div>
-                        <div class="flow-step" id="flow-step-2">
+                        <div class="flow-step" id="flow-step-2" data-role="critic">
                             <div class="flow-step-icon">2</div>
                             <div class="flow-step-content">
                                 <h4>Critique Agents</h4>
-                                <p>Multiple agents analyze from different perspectives</p>
+                                <p>Independent reviewers surface defects with evidence</p>
                             </div>
                         </div>
-                        <div class="flow-step" id="flow-step-3">
+                        <div class="flow-step" id="flow-step-3" data-role="con">
                             <div class="flow-step-icon">3</div>
                             <div class="flow-step-content">
                                 <h4>Devil's Advocate</h4>
-                                <p>Challenges dominant opinions</p>
+                                <p>Adversarially challenges dominant assumptions</p>
                             </div>
                         </div>
-                        <div class="flow-step" id="flow-step-4">
+                        <div class="flow-step" id="flow-step-4" data-role="judge">
                             <div class="flow-step-icon">4</div>
                             <div class="flow-step-content">
-                                <h4>Judge</h4>
-                                <p>Synthesizes all perspectives</p>
+                                <h4>Blind Judge</h4>
+                                <p>Weighs arguments and scores quorum confidence</p>
                             </div>
                         </div>
-                        <div class="flow-step" id="flow-step-5">
+                        <div class="flow-step" id="flow-step-5" data-role="consensus">
                             <div class="flow-step-icon">5</div>
                             <div class="flow-step-content">
                                 <h4>Consensus</h4>
-                                <p>Provides final analysis and recommendations</p>
+                                <p>Synthesizes verified verdict and recommended fixes</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="sidebar-section">
-                    <h3>📊 System Metrics</h3>
+                    <h3>System Metrics</h3>
                     <div class="metrics">
                         <div class="metric-card">
                             <div class="metric-header">
                                 <span class="metric-name">Response Time</span>
-                                <span class="metric-value" id="metric-time">25<span class="metric-unit">ms</span></span>
+                                <span class="metric-value" id="metric-time">0<span class="metric-unit">ms</span></span>
                             </div>
                         </div>
                         <div class="metric-card">
                             <div class="metric-header">
                                 <span class="metric-name">Tokens Used</span>
-                                <span class="metric-value" id="metric-tokens">124</span>
+                                <span class="metric-value" id="metric-tokens">0</span>
                             </div>
                         </div>
                         <div class="metric-card">
                             <div class="metric-header">
                                 <span class="metric-name">Confidence</span>
-                                <span class="metric-value" id="metric-confidence">85<span class="metric-unit">%</span></span>
+                                <span class="metric-value" id="metric-confidence">0<span class="metric-unit">%</span></span>
                             </div>
                         </div>
                         <div class="metric-card">
                             <div class="metric-header">
                                 <span class="metric-name">Agents Active</span>
-                                <span class="metric-value" id="metric-agents">3</span>
+                                <span class="metric-value" id="metric-agents">0</span>
                             </div>
                         </div>
                     </div>
@@ -854,16 +1393,16 @@
 
             <div class="chat-container">
                 <div class="chat-messages" id="chat-messages" aria-label="Chat messages" role="log">
-                    <div class="message agent-message" role="region" aria-label="System message">
+                    <div class="message agent-message consensus" role="region" aria-label="System message">
                         <div class="message-content">
                             <div class="message-header">
                                 <div class="message-role">
-                                    🎯 DebateEngine
+                                    DebateEngine · Ready
                                 </div>
                                 <div class="message-meta">00:00:00</div>
                             </div>
                             <div class="message-body">
-                                <p>Hello! I'm DebateEngine, a structured multi-agent system that uses multiple AI agents to analyze content from different perspectives. Please enter your code, proposal, or text below, and I'll show you how our agents work together to provide comprehensive analysis.</p>
+                                <p>Welcome to DebateEngine, a structured multi-agent review system. Enter your code, RAG output, or architecture proposal below, or select a preset, to inspect how critique agents, a devil's advocate, and a blind judge reach consensus.</p>
                             </div>
                         </div>
                     </div>
@@ -872,7 +1411,7 @@
                 <div class="chat-input-area">
                     <div class="input-container">
                         <div class="input-textarea">
-                            <textarea id="input-content" placeholder="Enter your code, proposal, or text here..." aria-label="Input content" aria-describedby="input-description"></textarea>
+                            <textarea id="input-content" placeholder="Enter your code, RAG answer, or architecture proposal here..." aria-label="Input content" aria-describedby="input-description"></textarea>
                             <div id="input-description" class="sr-only">Enter your code, proposal, or text for analysis</div>
                         </div>
                         <div class="input-actions">
@@ -884,12 +1423,12 @@
                                 </select>
                             </div>
                             <button class="send-btn" id="submit-btn" aria-label="Send for analysis" type="button">
-                                🚀 Send
+                                Run Debate →
                             </button>
                         </div>
                     </div>
                     <div class="preset-inputs">
-                        <h4>Preset Inputs:</h4>
+                        <h4>Presets:</h4>
                         <div class="preset-buttons">
                             <button class="preset-btn" data-preset="code" aria-label="Load Code Review example" type="button">Code Review Example</button>
                             <button class="preset-btn" data-preset="rag" aria-label="Load RAG Validation example" type="button">RAG Validation Example</button>
@@ -899,20 +1438,37 @@
                 </div>
 
                 <div class="status-bar" role="status" aria-label="System status">
-                <div class="status-left">
-                    <div class="status-indicator">
-                        <div class="status-dot" role="img" aria-label="System active"></div>
-                        <span>Real-time multi-agent analysis</span>
+                    <div class="status-left">
+                        <div class="status-indicator">
+                            <div class="status-dot" role="img" aria-label="System active"></div>
+                            <span>Real-time multi-agent analysis</span>
+                        </div>
+                        <span id="current-model">Using NVIDIA z-ai/glm4.7 API</span>
+                        <span id="heartbeat-status" class="heartbeat-status">Heartbeat: Starting...</span>
                     </div>
-                    <span id="current-model">Using NVIDIA z-ai/glm4.7 API</span>
-                    <span id="heartbeat-status" class="heartbeat-status">Heartbeat: Starting...</span>
+                    <div class="status-right">
+                        <span id="status-message" aria-live="polite">Ready</span>
+                    </div>
                 </div>
-                <div class="status-right">
-                    <span id="status-message" aria-live="polite">Ready</span>
-                </div>
-            </div>
             </div>
         </main>
+
+        <!-- Planetary Return Footer -->
+        <footer class="planetary-footer">
+            <div class="planetary-footer-inner">
+                <div class="footer-identity">
+                    <strong>Zhentong (Tony) Ye</strong>
+                    <span>· DebateEngine Lab · Portfolio Ecosystem</span>
+                </div>
+                <div class="footer-links">
+                    <a href="https://1235357.github.io/" target="_top">← Portfolio</a>
+                    <a href="https://1235357.github.io/projects/debate-engine.html">Case Study</a>
+                    <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine.html" target="_blank" rel="noopener noreferrer">Engineering Notes ↗</a>
+                    <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
+                    <a href="https://github.com/1235357/debate-engine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                </div>
+            </div>
+        </footer>
     </div>
 
     <script>
@@ -939,7 +1495,7 @@
 
             // API endpoint - connected to Render deployment
             const API_URL = 'https://debate-engine-api.onrender.com';
-            
+
             // Uncomment this for local testing
             // const API_URL = 'http://localhost:8000';
 
@@ -962,15 +1518,15 @@
                     const messageDiv = document.createElement('div');
                     messageDiv.className = 'message agent-message judge';
                     messageDiv.id = messageId;
-                    
+
                     const now = new Date();
                     const timeString = now.toLocaleTimeString();
-                    
+
                     messageDiv.innerHTML = `
                         <div class="message-content">
                             <div class="message-header">
                                 <div class="message-role">
-                                    ⚖️ Judge
+                                    Blind Judge · Quorum
                                 </div>
                                 <div class="message-meta">${timeString}</div>
                             </div>
@@ -982,7 +1538,7 @@
                             </div>
                         </div>
                     `;
-                    
+
                     chatMessages.appendChild(messageDiv);
                     chatMessages.scrollTop = chatMessages.scrollHeight;
 
@@ -1015,22 +1571,22 @@
                     data.critiques_summary.forEach((critique, index) => {
                         const role = critique.is_devil_advocate ? 'devil-advocate' : 'critic';
                         const roleName = critique.is_devil_advocate ? "Devil's Advocate" : critique.role_id;
-                        
+
                         // Enhanced AI reasoning visualization
                         const reasoningContent = `
-                            <div style="margin-bottom: 1rem;">
-                                <h4 style="margin-bottom: 0.5rem;">${roleName} Analysis</h4>
-                                <div style="background: rgba(0,0,0,0.05); padding: 1rem; border-radius: var(--radius); margin-bottom: 0.5rem;">
-                                    <div style="margin-bottom: 0.5rem;"><strong>Target Area:</strong> ${critique.target_area}</div>
-                                    <div style="margin-bottom: 0.5rem;"><strong>Severity:</strong> ${critique.severity}</div>
-                                    <div style="margin-bottom: 0.5rem;"><strong>Defect Type:</strong> ${critique.defect_type}</div>
-                                    <div style="margin-bottom: 0.5rem;"><strong>Evidence:</strong> ${critique.evidence}</div>
-                                    <div style="margin-bottom: 0.5rem;"><strong>Suggested Fix:</strong> ${critique.suggested_fix}</div>
+                            <div>
+                                <h4 style="margin-bottom: 6px; color: var(--cinnabar);">${roleName} Analysis</h4>
+                                <div class="critique-card">
+                                    <div><strong>Target Area:</strong> ${critique.target_area}</div>
+                                    <div><strong>Severity:</strong> ${critique.severity}</div>
+                                    <div><strong>Defect Type:</strong> ${critique.defect_type}</div>
+                                    <div><strong>Evidence:</strong> ${critique.evidence}</div>
+                                    <div><strong>Suggested Fix:</strong> ${critique.suggested_fix}</div>
                                     <div><strong>Confidence:</strong> ${(critique.confidence * 100).toFixed(0)}%</div>
                                 </div>
                             </div>
                         `;
-                        
+
                         addMessage('agent', reasoningContent, role, `Analyzing from ${roleName} perspective...`);
                     });
 
@@ -1043,40 +1599,42 @@
                         <div class="message-content">
                             <div class="message-header">
                                 <div class="message-role">
-                                    ⚖️ Judge
+                                    Blind Judge · Quorum Verdict
                                 </div>
                                 <div class="message-meta">${timeString}</div>
                             </div>
                             <div class="message-body">
-                                <h4 style="margin-bottom: 1rem;">Final Consensus</h4>
-                                <p>${data.final_conclusion}</p>
+                                <div class="consensus-verdict">
+                                    <h4>Final Consensus</h4>
+                                    <p>${data.final_conclusion}</p>
+                                </div>
                             </div>
-                            <div class="message-thought" style="margin-top: 1rem;">
-                                <h5 style="margin-bottom: 0.5rem;">Consensus Details</h5>
-                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
-                                    <div style="background: rgba(0,0,0,0.05); padding: 0.75rem; border-radius: var(--radius);">
-                                        <strong>Confidence</strong>
-                                        <div style="font-size: 1.2rem; font-weight: bold; color: var(--primary);">${(data.consensus_confidence * 100).toFixed(0)}%</div>
+                            <div class="message-thought">
+                                <h5>Quorum & Consensus Metadata</h5>
+                                <div class="quorum-grid">
+                                    <div class="quorum-stat">
+                                        <span class="quorum-stat-label">Confidence</span>
+                                        <div class="quorum-stat-val accent">${(data.consensus_confidence * 100).toFixed(0)}%</div>
                                     </div>
-                                    <div style="background: rgba(0,0,0,0.05); padding: 0.75rem; border-radius: var(--radius);">
-                                        <strong>Task Type</strong>
-                                        <div>${data.debate_metadata.task_type}</div>
+                                    <div class="quorum-stat">
+                                        <span class="quorum-stat-label">Task Type</span>
+                                        <div class="quorum-stat-val">${data.debate_metadata.task_type}</div>
                                     </div>
-                                    <div style="background: rgba(0,0,0,0.05); padding: 0.75rem; border-radius: var(--radius);">
-                                        <strong>Rounds Completed</strong>
-                                        <div>${data.debate_metadata.rounds_completed}</div>
+                                    <div class="quorum-stat">
+                                        <span class="quorum-stat-label">Rounds Completed</span>
+                                        <div class="quorum-stat-val">${data.debate_metadata.rounds_completed}</div>
                                     </div>
-                                    <div style="background: rgba(0,0,0,0.05); padding: 0.75rem; border-radius: var(--radius);">
-                                        <strong>Total Latency</strong>
-                                        <div>${data.debate_metadata.total_latency_ms}ms</div>
+                                    <div class="quorum-stat">
+                                        <span class="quorum-stat-label">Total Latency</span>
+                                        <div class="quorum-stat-val">${data.debate_metadata.total_latency_ms}ms</div>
                                     </div>
                                 </div>
-                                <h5 style="margin-bottom: 0.5rem;">Models Used</h5>
-                                <div style="background: rgba(0,0,0,0.05); padding: 0.75rem; border-radius: var(--radius); margin-bottom: 1rem;">
+                                <h5>Models Used</h5>
+                                <div class="quorum-stat" style="margin-bottom: 10px;">
                                     ${data.debate_metadata.models_used.join(', ')}
                                 </div>
-                                <h5 style="margin-bottom: 0.5rem;">Termination Reason</h5>
-                                <div style="background: rgba(0,0,0,0.05); padding: 0.75rem; border-radius: var(--radius);">
+                                <h5>Termination Reason</h5>
+                                <div class="quorum-stat">
                                     ${data.debate_metadata.termination_reason}
                                 </div>
                             </div>
@@ -1094,25 +1652,25 @@
                     submitBtn.disabled = false;
                     updateStatus('Ready');
                 } catch (error) {
-                let errorMessage = error.message;
-                if (!API_URL) {
-                    errorMessage = 'API URL is not configured. Please check the deployment guide.';
-                } else if (error.message.includes('Failed to fetch')) {
-                    errorMessage = 'Cannot connect to API server. Please check if the service is running and the URL is correct.';
-                } else if (error.message.includes('503')) {
-                    errorMessage = 'API service is temporarily unavailable. Please try again in a few minutes.';
-                } else if (error.message.includes('500')) {
-                    errorMessage = 'Internal server error. The API may be experiencing issues. Please try again later.';
-                } else if (error.message.includes('429')) {
-                    errorMessage = 'Rate limit exceeded. Please wait a moment and try again.';
-                } else if (error.message.includes('401')) {
-                    errorMessage = 'Authentication failed. Please check your API key configuration.';
+                    let errorMessage = error.message;
+                    if (!API_URL) {
+                        errorMessage = 'API URL is not configured. Please check the deployment guide.';
+                    } else if (error.message.includes('Failed to fetch')) {
+                        errorMessage = 'Cannot connect to API server. Please check if the service is running and the URL is correct.';
+                    } else if (error.message.includes('503')) {
+                        errorMessage = 'API service is temporarily unavailable. Please try again in a few minutes.';
+                    } else if (error.message.includes('500')) {
+                        errorMessage = 'Internal server error. The API may be experiencing issues. Please try again later.';
+                    } else if (error.message.includes('429')) {
+                        errorMessage = 'Rate limit exceeded. Please wait a moment and try again.';
+                    } else if (error.message.includes('401')) {
+                        errorMessage = 'Authentication failed. Please check your API key configuration.';
+                    }
+
+                    addMessage('agent', `Error: ${errorMessage}`, 'judge');
+                    submitBtn.disabled = false;
+                    updateStatus('Error');
                 }
-                
-                addMessage('agent', `Error: ${errorMessage}`, 'judge');
-                submitBtn.disabled = false;
-                updateStatus('Error');
-            }
             });
 
             function addMessage(type, content, role = '', thought = '') {
@@ -1124,17 +1682,17 @@
                 messageDiv.className = messageClass;
                 messageDiv.role = 'region';
                 messageDiv.setAttribute('aria-label', type === 'user' ? 'User message' : `${role ? role : 'Agent'} message`);
-                
+
                 const now = new Date();
                 const timeString = now.toLocaleTimeString();
-                
+
                 let messageHTML = '';
                 if (type === 'user') {
                     messageHTML = `
                         <div class="message-content">
                             <div class="message-header">
                                 <div class="message-role">
-                                    👤 You
+                                    You
                                 </div>
                                 <div class="message-meta">${timeString}</div>
                             </div>
@@ -1144,23 +1702,18 @@
                         </div>
                     `;
                 } else {
-                    const roleIcons = {
-                        'critic': '✅',
-                        'devil-advocate': '🎭',
-                        'judge': '⚖️'
-                    };
-                    
                     const roleNames = {
                         'critic': 'Critique Agent',
                         'devil-advocate': "Devil's Advocate",
-                        'judge': 'Judge'
+                        'judge': 'Blind Judge',
+                        'consensus': 'Consensus'
                     };
-                    
+
                     messageHTML = `
                         <div class="message-content">
                             <div class="message-header">
                                 <div class="message-role">
-                                    ${roleIcons[role] || '🤖'} ${roleNames[role] || 'Agent'}
+                                    ${roleNames[role] || 'Agent'}
                                 </div>
                                 <div class="message-meta">${timeString}</div>
                             </div>
@@ -1168,14 +1721,14 @@
                                 ${content}
                             </div>
                     `;
-                    
+
                     if (thought) {
                         messageHTML += `<div class="message-thought">${thought}</div>`;
                     }
-                    
+
                     messageHTML += `</div>`;
                 }
-                
+
                 messageDiv.innerHTML = messageHTML;
                 chatMessages.appendChild(messageDiv);
                 chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1244,7 +1797,7 @@
                         updateStatus('API URL Not Configured');
                         return;
                     }
-                    
+
                     const response = await fetch(`${API_URL}/health`);
                     if (response.ok) {
                         const data = await response.json();
@@ -1369,10 +1922,10 @@
                 if (heartbeatStatus) {
                     if (success) {
                         heartbeatStatus.textContent = `Heartbeat: Active (${new Date().toLocaleTimeString()})`;
-                        heartbeatStatus.style.color = 'var(--secondary)';
+                        heartbeatStatus.style.color = 'var(--celadon)';
                     } else {
                         heartbeatStatus.textContent = `Heartbeat: Failed (${new Date().toLocaleTimeString()})`;
-                        heartbeatStatus.style.color = '#ef4444';
+                        heartbeatStatus.style.color = 'var(--cinnabar)';
                     }
                 }
             }
@@ -1449,7 +2002,7 @@ Concerns:
                 button.addEventListener('click', function() {
                     const presetType = this.getAttribute('data-preset');
                     inputContent.value = presets[presetType];
-                    
+
                     // Update task type based on preset
                     if (presetType === 'code') {
                         taskType.value = 'CODE_REVIEW';
