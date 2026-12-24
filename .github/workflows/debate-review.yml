@@ -51,8 +51,9 @@ jobs:
                   with open(f) as fh: content += '\n\n--- ' + f + ' ---\n' + fh.read()[:2000]
               except: pass
           if not content.strip(): sys.exit(0)
-          if not (os.getenv('GOOGLE_API_KEY') or os.getenv('GROQ_API_KEY')):
-              sys.exit('::error::DebateEngine review requires a configured Google or Groq API key.')
+          if not ((os.getenv('GOOGLE_API_KEY') or '').strip() or (os.getenv('GROQ_API_KEY') or '').strip()):
+              print('::notice::Skipping live LLM debate-review (no GOOGLE_API_KEY or GROQ_API_KEY secret configured)')
+              sys.exit(0)
           async def review():
               engine = QuickCritiqueEngine()
               config = CritiqueConfigSchema(content=content[:8000], task_type=TaskType.CODE_REVIEW)
