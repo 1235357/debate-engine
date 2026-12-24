@@ -12,6 +12,19 @@ from debate_engine.mcp_server.server import (
 )
 
 
+def test_mcp_sdk_registers_real_tools():
+    import asyncio
+
+    from mcp.server.fastmcp import FastMCP
+
+    from debate_engine.mcp_server import create_mcp_server
+
+    server = create_mcp_server()
+    assert isinstance(server, FastMCP)
+    tools = asyncio.run(server.list_tools())
+    assert {tool.name for tool in tools} == {"debate_quick_critique", "debate_full", "debate_eval_score"}
+
+
 def test_format_consensus_as_markdown():
     """Test formatting consensus as markdown."""
     # Create a mock consensus object

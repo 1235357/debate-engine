@@ -40,7 +40,7 @@ class TestProviderConfigFromEnv:
         assert config.primary_provider == "nvidia"
         assert config.primary_model == "minimax-m2.7"
         assert config.mode == ProviderMode.STABLE
-        assert config.timeout_seconds == 25.0
+        assert config.timeout_seconds == ProviderConfig().timeout_seconds == 120.0
         assert config.max_transport_retries == 2
         assert config.max_parse_retries == 1
         assert config.backup_provider is None

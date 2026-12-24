@@ -108,11 +108,12 @@ async def test_debate_endpoint(client: TestClient):
 
 @pytest.mark.asyncio
 async def test_chat_endpoint(client: TestClient):
-    """Test the chat endpoint."""
-    # Mock the QuickCritiqueEngine
-    with patch("debate_engine.api.server.get_quick_engine") as mock_get_engine:
-        # Create a mock engine
-        mock_engine = AsyncMock()
+    """An explicit model creates a request-scoped engine with the server's key manager."""
+    with (
+        patch("debate_engine.api.server.get_key_manager") as get_keys,
+        patch("debate_engine.api.server.QuickCritiqueEngine", autospec=True) as engine_cls,
+    ):
+        mock_engine = engine_cls.return_value
         # Create a mock result using SimpleNamespace to simulate object with attributes
         from types import SimpleNamespace
 
@@ -148,9 +149,7 @@ async def test_chat_endpoint(client: TestClient):
         )
         # Make the mock return the object
         mock_engine.critique.return_value = mock_result
-        mock_get_engine.return_value = mock_engine
 
-        # Test the endpoint
         response = client.post(
             "/api/chat",
             json={
@@ -163,6 +162,26 @@ async def test_chat_endpoint(client: TestClient):
         data = response.json()
         assert data["final_conclusion"] == "Test chat conclusion"
         assert data["consensus_confidence"] == 0.9
+        get_keys.assert_called_once_with()
+        engine_cls.assert_called_once()
+        assert engine_cls.call_args.args[0].primary_model == "test-model"
+        assert engine_cls.call_args.kwargs["key_manager"] is get_keys.return_value
+        mock_engine.critique.assert_awaited_once()
+        assert mock_engine.critique.await_args.args[0].content == "def hello(): print('hello')"
+
+
+def test_chat_without_key_manager_returns_unavailable(client: TestClient):
+    with (
+        patch("debate_engine.api.server._key_manager", None),
+        patch("debate_engine.api.server.QuickCritiqueEngine") as engine_cls,
+    ):
+        response = client.post(
+            "/api/chat",
+            json={"messages": [{"role": "user", "content": "review this"}], "model": "test-model"},
+        )
+        assert response.status_code == 503
+        assert "not initialized" in response.json()["detail"]
+        engine_cls.assert_not_called()
 
 
 @pytest.mark.asyncio

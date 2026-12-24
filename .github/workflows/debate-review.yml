@@ -51,6 +51,8 @@ jobs:
                   with open(f) as fh: content += '\n\n--- ' + f + ' ---\n' + fh.read()[:2000]
               except: pass
           if not content.strip(): sys.exit(0)
+          if not (os.getenv('GOOGLE_API_KEY') or os.getenv('GROQ_API_KEY')):
+              sys.exit('::error::DebateEngine review requires a configured Google or Groq API key.')
           async def review():
               engine = QuickCritiqueEngine()
               config = CritiqueConfigSchema(content=content[:8000], task_type=TaskType.CODE_REVIEW)
@@ -79,7 +81,7 @@ jobs:
           asyncio.run(review())
           "
       - name: Upload SARIF
-        if: always()
+        if: always() && hashFiles('debate-results.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: debate-results.sarif
