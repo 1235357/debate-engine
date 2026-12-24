@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#fafaf8">
-    <meta name="description" content="DebateEngine Lab — Interactive multi-agent critique, defense, and blind-judge quorum workbench by Zhentong (Tony) Ye.">
+    <meta name="description" content="DebateEngine Lab — Interactive multi-agent critique and review workbench by Zhentong (Tony) Ye.">
     <title>DebateEngine Lab — Zhentong (Tony) Ye</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1284,11 +1284,11 @@
                             <span class="version-badge" aria-label="Version v0.2" title="DebateEngine v0.2">v0.2</span>
                         </h1>
                     </div>
-                    <p class="lab-description">Single-pass LLM reviews often overlook hidden defects because one model rarely challenges its own first judgment. Submit code, a RAG answer, or an architecture proposal below, or try a preset, to test multi-agent critique, devil's-advocate challenges, and blind-judge quorum scoring.</p>
+                    <p class="lab-description">Try a preset or submit a public example. The hosted API sends your text to model providers for one round of review. Compare the critiques with the judge’s summary and check each finding against your input.</p>
                     <div class="role-legend" aria-label="Agent role color key">
-                        <span class="role-pill critic"><span class="role-pill-dot" aria-hidden="true"></span>Critic / Con</span>
-                        <span class="role-pill consensus"><span class="role-pill-dot" aria-hidden="true"></span>Defender / Consensus</span>
-                        <span class="role-pill judge"><span class="role-pill-dot" aria-hidden="true"></span>Blind Judge / Quorum</span>
+                        <span class="role-pill critic"><span class="role-pill-dot" aria-hidden="true"></span>Critiques</span>
+                        <span class="role-pill consensus"><span class="role-pill-dot" aria-hidden="true"></span>Consensus</span>
+                        <span class="role-pill judge"><span class="role-pill-dot" aria-hidden="true"></span>Judge / Quorum</span>
                     </div>
                 </div>
 
@@ -1311,7 +1311,7 @@
                     </div>
                     <div class="header-badges">
                         <div class="model-badge">Real-time API</div>
-                        <div class="model-badge">Blind Quorum</div>
+                        <div class="model-badge">One round</div>
                     </div>
                 </div>
             </div>
@@ -1333,28 +1333,28 @@
                             <div class="flow-step-icon">2</div>
                             <div class="flow-step-content">
                                 <h4>Critique Agents</h4>
-                                <p>Independent reviewers surface defects with evidence</p>
+                                <p>Three roles examine the same input</p>
                             </div>
                         </div>
                         <div class="flow-step" id="flow-step-3" data-role="con">
                             <div class="flow-step-icon">3</div>
                             <div class="flow-step-content">
                                 <h4>Devil's Advocate</h4>
-                                <p>Adversarially challenges dominant assumptions</p>
+                                <p>One of the three roles challenges assumptions</p>
                             </div>
                         </div>
                         <div class="flow-step" id="flow-step-4" data-role="judge">
                             <div class="flow-step-icon">4</div>
                             <div class="flow-step-content">
-                                <h4>Blind Judge</h4>
-                                <p>Weighs arguments and scores quorum confidence</p>
+                                <h4>Judge</h4>
+                                <p>Summarizes role-labeled findings after the quorum check</p>
                             </div>
                         </div>
                         <div class="flow-step" id="flow-step-5" data-role="consensus">
                             <div class="flow-step-icon">5</div>
                             <div class="flow-step-content">
                                 <h4>Consensus</h4>
-                                <p>Synthesizes verified verdict and recommended fixes</p>
+                                <p>Inspect the conclusion and proposed fixes</p>
                             </div>
                         </div>
                     </div>
@@ -1371,8 +1371,8 @@
                         </div>
                         <div class="metric-card">
                             <div class="metric-header">
-                                <span class="metric-name">Tokens Used</span>
-                                <span class="metric-value" id="metric-tokens">0</span>
+                                <span class="metric-name">Reported cost (USD)</span>
+                                <span class="metric-value" id="metric-cost">0</span>
                             </div>
                         </div>
                         <div class="metric-card">
@@ -1383,7 +1383,7 @@
                         </div>
                         <div class="metric-card">
                             <div class="metric-header">
-                                <span class="metric-name">Agents Active</span>
+                                <span class="metric-name">Critiques returned</span>
                                 <span class="metric-value" id="metric-agents">0</span>
                             </div>
                         </div>
@@ -1402,7 +1402,7 @@
                                 <div class="message-meta">00:00:00</div>
                             </div>
                             <div class="message-body">
-                                <p>Welcome to DebateEngine, a structured multi-agent review system. Enter your code, RAG output, or architecture proposal below, or select a preset, to inspect how critique agents, a devil's advocate, and a blind judge reach consensus.</p>
+                                <p>Welcome to DebateEngine, a structured multi-agent review system. Enter your code, RAG output, or architecture proposal below, or select a preset, to inspect how critique agents, a devil's advocate, and a judge assess the same example.</p>
                             </div>
                         </div>
                     </div>
@@ -1443,7 +1443,7 @@
                             <div class="status-dot" role="img" aria-label="System active"></div>
                             <span>Real-time multi-agent analysis</span>
                         </div>
-                        <span id="current-model">Using NVIDIA z-ai/glm4.7 API</span>
+                        <span id="current-model">Requested NVIDIA z-ai/glm4.7 API</span>
                         <span id="heartbeat-status" class="heartbeat-status">Heartbeat: Starting...</span>
                     </div>
                     <div class="status-right">
@@ -1480,7 +1480,7 @@
             const modelSelect = document.getElementById('model-select');
             const statusMessage = document.getElementById('status-message');
             const metricTime = document.getElementById('metric-time');
-            const metricTokens = document.getElementById('metric-tokens');
+            const metricCost = document.getElementById('metric-cost');
             const metricConfidence = document.getElementById('metric-confidence');
             const metricAgents = document.getElementById('metric-agents');
 
@@ -1526,7 +1526,7 @@
                         <div class="message-content">
                             <div class="message-header">
                                 <div class="message-role">
-                                    Blind Judge · Quorum
+                                    Judge · Quorum
                                 </div>
                                 <div class="message-meta">${timeString}</div>
                             </div>
@@ -1599,13 +1599,13 @@
                         <div class="message-content">
                             <div class="message-header">
                                 <div class="message-role">
-                                    Blind Judge · Quorum Verdict
+                                    Review result
                                 </div>
                                 <div class="message-meta">${timeString}</div>
                             </div>
                             <div class="message-body">
                                 <div class="consensus-verdict">
-                                    <h4>Final Consensus</h4>
+                                    <h4>${data.partial_return ? 'Partial review' : 'Review summary'}</h4>
                                     <p>${data.final_conclusion}</p>
                                 </div>
                             </div>
@@ -1644,7 +1644,7 @@
                     // Update metrics
                     updateMetrics(
                         data.debate_metadata.total_latency_ms,
-                        data.debate_metadata.total_cost_usd * 1000, // Estimated tokens
+                        Number.isFinite(data.debate_metadata.total_cost_usd) ? data.debate_metadata.total_cost_usd.toFixed(5) : 'N/A',
                         (data.consensus_confidence * 100).toFixed(0),
                         data.critiques_summary.length
                     );
@@ -1705,7 +1705,7 @@
                     const roleNames = {
                         'critic': 'Critique Agent',
                         'devil-advocate': "Devil's Advocate",
-                        'judge': 'Blind Judge',
+                        'judge': 'Judge',
                         'consensus': 'Consensus'
                     };
 
@@ -1779,9 +1779,9 @@
                 currentStep = stepIndex;
             }
 
-            function updateMetrics(time, tokens, confidence, agents) {
+            function updateMetrics(time, cost, confidence, agents) {
                 metricTime.innerHTML = time + '<span class="metric-unit">ms</span>';
-                metricTokens.textContent = tokens;
+                metricCost.textContent = cost;
                 metricConfidence.innerHTML = confidence + '<span class="metric-unit">%</span>';
                 metricAgents.textContent = agents;
             }
@@ -1821,7 +1821,7 @@
             function updateCurrentModel() {
                 const selectedModel = modelSelect.value;
                 const modelDisplay = selectedModel.replace(/.*\//, '');
-                document.getElementById('current-model').textContent = `Using NVIDIA ${modelDisplay} API`;
+                document.getElementById('current-model').textContent = `Requested NVIDIA ${modelDisplay} API`;
             }
 
             // Add model change listener
