@@ -35,7 +35,7 @@ except ImportError:
         def run(self, *args: Any, **kwargs: Any) -> None:
             raise RuntimeError(
                 "The 'mcp[cli]' package is required to run the MCP server. "
-                'Install it with: pip install "mcp[cli]>=1.0.0"'
+                'Install it with: pip install "mcp[cli]>=1.0.0,<2"'
             )
 
 from .formatters import format_consensus_as_markdown, format_eval_scores_as_markdown
