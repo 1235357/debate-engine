@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#fafaf8">
+    <meta name="theme-color" content="#fbfaf8">
     <meta name="description" content="DebateEngine Lab — Interactive multi-agent critique and review workbench by Zhentong (Tony) Ye.">
     <title>DebateEngine Lab — Zhentong (Tony) Ye</title>
+    <script>(function(){try{var p=new URLSearchParams(location.search);if(p.get("embed")==="1"||p.get("present")==="1"){document.documentElement.classList.add("embed-mode");}}catch(e){}})();</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
@@ -14,16 +15,16 @@
         :root {
             color-scheme: light;
             /* Sunlit Paper 2.0 Core Surfaces & Ink */
-            --sheet: #fafaf8;
-            --elevated: #fdfdfb;
-            --surface: #f3f3ef;
-            --surface-2: #ecece6;
-            --ink: #121417;
-            --body: #252830;
-            --muted: #555b68;
-            --line-subtle: #e4e4df;
-            --line: #d5d5ce;
-            --line-strong: #9e9e96;
+            --sheet: #fbfaf8;
+            --elevated: #fffefa;
+            --surface: #f5f4f1;
+            --surface-2: #ecebe7;
+            --ink: #181715;
+            --body: #2b2926;
+            --muted: #585653;
+            --line-subtle: #d8d6d2;
+            --line: #c7c4c0;
+            --line-strong: #aba9a4;
 
             /* Brand & Printmaking Mineral Accents */
             --blue: #002fa7;
@@ -116,9 +117,12 @@
         /* ============================================
            Unified Portfolio Ecosystem Masthead
            ============================================ */
+        html.embed-mode .ecosystem-masthead {
+            display: none !important;
+        }
+
         .ecosystem-masthead {
-            background: var(--elevated);
-            border-top: 2px solid var(--blue);
+            background: var(--sheet);
             border-bottom: 1px solid var(--line);
             position: sticky;
             top: 0;
@@ -126,25 +130,26 @@
         }
 
         .masthead-inner {
-            max-width: var(--measure);
+            max-width: 100rem;
+            min-height: 3.9rem;
             margin: 0 auto;
-            padding: 4px var(--gutter);
+            padding: 0.52rem clamp(0.9rem, 2.4vw, 3rem);
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 4px 20px;
+            gap: 0.45rem 1.25rem;
         }
 
         .masthead-signature {
             display: inline-flex;
             align-items: baseline;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 0.45rem;
             min-height: 44px;
             align-content: center;
-            font-size: 15px;
-            line-height: 1.4;
+            font-size: clamp(1.08rem, 1.45vw, 1.32rem);
+            line-height: 1.18;
         }
 
         .masthead-home {
@@ -152,9 +157,9 @@
             align-items: center;
             min-height: 44px;
             font-family: var(--font-display);
-            font-size: 18px;
-            font-weight: 600;
-            letter-spacing: -0.015em;
+            font-size: clamp(1.08rem, 1.45vw, 1.32rem);
+            font-weight: 560;
+            letter-spacing: -0.035em;
             color: var(--ink);
             text-decoration: none;
             transition: color 180ms var(--ease-out), transform 140ms var(--ease-out);
@@ -171,35 +176,70 @@
         }
 
         .masthead-lab {
-            font-family: var(--font-sans);
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--blue);
-            letter-spacing: 0.01em;
+            font-family: var(--font-display);
+            font-size: clamp(1.08rem, 1.45vw, 1.32rem);
+            font-weight: 560;
+            color: var(--ink);
+            letter-spacing: -0.035em;
         }
 
         .masthead-nav {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 4px 16px;
+            gap: 0.2rem clamp(0.65rem, 1.5vw, 1.55rem);
         }
 
         .masthead-nav a {
             display: inline-flex;
             align-items: center;
             min-height: 44px;
-            padding: 0 6px;
-            font-size: 13.5px;
-            font-weight: 500;
-            color: var(--body);
+            padding: 0;
+            font-size: 0.94rem;
+            font-weight: 530;
+            color: var(--muted);
             text-decoration: none;
-            border-radius: var(--radius-sm);
-            transition: color 180ms var(--ease-out), background-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+            white-space: nowrap;
+            border-radius: 0;
+            transition: color 180ms var(--ease-out), transform 140ms var(--ease-out);
+        }
+
+        .masthead-nav a:hover {
+            color: var(--ink);
+            text-decoration: underline;
+            text-underline-offset: 0.21em;
+        }
+
+        .masthead-nav a:last-child {
+            color: var(--blue);
+            font-weight: 560;
         }
 
         .masthead-nav a:active {
             transform: scale(0.97);
+        }
+
+        @media (max-width: 640px) {
+            .ecosystem-masthead {
+                position: static;
+            }
+            .masthead-inner {
+                min-height: 3.5rem;
+                padding: 0.38rem 0.85rem;
+                gap: 0.15rem 0.6rem;
+            }
+            .masthead-home,
+            .masthead-lab {
+                font-size: clamp(0.98rem, 4.1vw, 1.12rem);
+                min-height: 40px;
+            }
+            .masthead-nav {
+                gap: 0.1rem 0.85rem;
+            }
+            .masthead-nav a {
+                font-size: 0.86rem;
+                min-height: 40px;
+            }
         }
 
         /* ============================================
@@ -1267,8 +1307,8 @@
                     <a href="https://1235357.github.io/projects/debate-engine.html">← Case Study</a>
                     <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine.html" target="_blank" rel="noopener noreferrer">Engineering Notes ↗</a>
                     <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
-                    <a href="https://1235357.github.io/" target="_top">Portfolio →</a>
                     <a href="https://github.com/1235357/debate-engine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                    <a href="https://1235357.github.io/" target="_top">Portfolio →</a>
                 </nav>
             </div>
         </header>
