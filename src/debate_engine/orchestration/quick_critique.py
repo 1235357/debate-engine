@@ -5,7 +5,7 @@ Executes a single round of multi-role structured critique:
   Phase 1: Concurrent critique generation (asyncio.gather, 3 roles)
   Phase 2: Anonymize critiques
   Phase 3: Quorum check
-  Phase 4: Judge summarization (if quorum met)
+  Phase 4: Judge summarization (quorum and at least one readable critique)
   Phase 5: Format result, log, return ConsensusSchema
 """
 
@@ -26,6 +26,7 @@ from .base import (
     check_quorum,
     generate_request_id,
 )
+from .evidence import collect_reviews, finish_review, stop_before_judge
 from .role_templates import JUDGE_SYSTEM_PROMPT
 
 logger = logging.getLogger(__name__)
@@ -142,9 +143,7 @@ class QuickCritiqueEngine:
         provider_config: ProviderConfig | None = None,
         key_manager: APIKeyManager | None = None,
     ) -> None:
-        self.provider = LLMProvider(
-            provider_config or ProviderConfig.from_env(), key_manager=key_manager
-        )
+        self.provider = LLMProvider(provider_config or ProviderConfig.from_env(), key_manager=key_manager)
 
     async def critique(self, config: Any) -> Any:
         """Run the full quick_critique pipeline.
@@ -157,15 +156,13 @@ class QuickCritiqueEngine:
         Returns
         -------
         ConsensusSchema
-            The consensus result.  May be a partial return if quorum or judge
-            fails (``partial_return=True``).
+            Inspect the termination reason. A stopped run with usable critiques
+            sets ``partial_return=True``. A stop with no critiques leaves it false.
         """
         # Lazy import to avoid hard dependency at module level
         from debate_engine.schemas import (
             ConsensusSchema,
             CritiqueSchema,
-            DebateMetadata,
-            TerminationReason,
         )
         from debate_engine.schemas import (
             ProviderMode as SchemaProviderMode,
@@ -205,11 +202,7 @@ class QuickCritiqueEngine:
         custom_prompts = getattr(config, "custom_role_prompts", None) or {}
 
         roles = ["ROLE_A", "ROLE_B", "DA_ROLE"] if enable_da else ["ROLE_A", "ROLE_B", "ROLE_C"]
-        role_types = (
-            ["critic_a", "critic_b", "devil_advocate"]
-            if enable_da
-            else ["critic_a", "critic_b", "critic_c"]
-        )
+        role_types = ["critic_a", "critic_b", "devil_advocate"] if enable_da else ["critic_a", "critic_b", "critic_c"]
 
         # ------------------------------------------------------------------
         # Phase 1: Concurrent critique generation
@@ -237,321 +230,55 @@ class QuickCritiqueEngine:
                 temperature=0.3,
             )
 
-        # Check cost budget before launching roles
-        if self.provider.cost_accumulated >= cost_budget:
-            logger.warning(
-                "Cost budget exceeded before critique start: %.4f >= %.4f",
-                self.provider.cost_accumulated,
-                cost_budget,
-            )
-            return self._build_budget_exceeded_result(
-                request_id=request_id,
-                task_type_enum=task_type_enum,
-                provider_mode_enum=provider_mode_enum,
-                start_time=start_time,
-                cost_budget=cost_budget,
-            )
-
-        try:
-            role_results = await asyncio.gather(
-                *[_run_role(r, rt) for r, rt in zip(roles, role_types)],
+        results = []
+        if self.provider.cost_accumulated < cost_budget:
+            results = await asyncio.gather(
+                *[_run_role(role, kind) for role, kind in zip(roles, role_types, strict=True)],
                 return_exceptions=True,
             )
-        except Exception as exc:
-            logger.error("Unexpected error in critique gather: %s", exc)
-            role_results = [exc] * len(roles)
-
-        # Collect results, separating successes from failures
-        critiques: list[Any] = []
-        call_results: list[CallResult] = []
-        models_used: set[str] = set()
-        total_parse_attempts = 0
-
-        for idx, result in enumerate(role_results):
-            if isinstance(result, BaseException):
-                logger.error("Role %s raised exception: %s", roles[idx], result)
-                call_results.append(
-                    CallResult(
-                        status="ROLE_FAILED",
-                        error_message=str(result),
-                        model_used="unknown",
-                    )
-                )
-                continue
-
-            parsed, call_result = result
-            call_results.append(call_result)
-            total_parse_attempts += call_result.parse_attempts
-            if call_result.model_used:
-                models_used.add(call_result.model_used)
-
-            if call_result.status == "SUCCESS" and parsed is not None:
-                # Ensure role_id is set
-                if hasattr(parsed, "role_id"):
-                    if not parsed.role_id:
-                        parsed = parsed.model_copy(update={"role_id": roles[idx]})
-                critiques.append(parsed)
-            elif call_result.status == "PARSE_FAILED" and parsed is not None:
-                # Degraded critique with defaults
-                if hasattr(parsed, "role_id"):
-                    parsed = parsed.model_copy(update={"role_id": roles[idx]})
-                critiques.append(parsed)
-            else:
-                logger.warning(
-                    "Role %s failed: status=%s error=%s",
-                    roles[idx],
-                    call_result.status,
-                    call_result.error_message,
-                )
-
-        # Check cost budget after role generation
-        if self.provider.cost_accumulated >= cost_budget:
-            logger.warning("Cost budget exceeded after role generation")
-            return self._build_budget_exceeded_result(
-                request_id=request_id,
-                task_type_enum=task_type_enum,
-                provider_mode_enum=provider_mode_enum,
-                start_time=start_time,
-                cost_budget=cost_budget,
-                critiques=critiques,
-                call_results=call_results,
-                models_used=models_used,
-                total_parse_attempts=total_parse_attempts,
-            )
-
-        # ------------------------------------------------------------------
-        # Phase 2: Anonymize critiques
-        # ------------------------------------------------------------------
-        anonymized = anonymize_critiques(critiques)
-
-        # ------------------------------------------------------------------
-        # Phase 3: Quorum check
-        # ------------------------------------------------------------------
-        quorum_met, success_count = check_quorum(call_results)
-        logger.info("Quorum check: met=%s success_count=%d", quorum_met, success_count)
-
-        if not quorum_met:
-            logger.warning("Quorum not met; returning partial result")
-            return self._build_partial_result(
-                request_id=request_id,
-                task_type_enum=task_type_enum,
-                provider_mode_enum=provider_mode_enum,
-                start_time=start_time,
-                critiques=anonymized,
-                call_results=call_results,
-                models_used=models_used,
-                total_parse_attempts=total_parse_attempts,
-                termination_reason=TerminationReason.QUORUM_FAILED,
-            )
-
-        # ------------------------------------------------------------------
-        # Phase 4: Judge summarization
-        # ------------------------------------------------------------------
-        judge_summary = build_judge_summary(anonymized, (quorum_met, success_count))
-        judge_messages = [
-            {"role": "user", "content": judge_summary},
-        ]
-
-        judge_parsed, judge_result = await self.provider.call(
-            messages=judge_messages,
-            system_prompt=JUDGE_SYSTEM_PROMPT,
-            response_model=ConsensusSchema,
-            role_type="judge",
-            temperature=0.2,
+        reviews, calls = collect_reviews(roles if results else [], results)
+        anonymous = anonymize_critiques(reviews)
+        quorum = check_quorum(calls)
+        qualified = quorum[1]
+        stop = stop_before_judge(
+            budget_exhausted=self.provider.cost_accumulated >= cost_budget,
+            qualifying_reviews=qualified,
+            readable_critiques=len(anonymous),
         )
-
-        total_parse_attempts += judge_result.parse_attempts
-        if judge_result.model_used:
-            models_used.add(judge_result.model_used)
-
-        if judge_result.status != "SUCCESS" or judge_parsed is None:
-            logger.error(
-                "Judge failed: status=%s error=%s",
-                judge_result.status,
-                judge_result.error_message,
+        judgment = None
+        if stop is None:
+            parsed, judge_call = await self.provider.call(
+                messages=[{"role": "user", "content": build_judge_summary(anonymous, quorum)}],
+                system_prompt=JUDGE_SYSTEM_PROMPT,
+                response_model=ConsensusSchema,
+                role_type="judge",
+                temperature=0.2,
             )
-            return self._build_partial_result(
-                request_id=request_id,
-                task_type_enum=task_type_enum,
-                provider_mode_enum=provider_mode_enum,
-                start_time=start_time,
-                critiques=anonymized,
-                call_results=call_results,
-                models_used=models_used,
-                total_parse_attempts=total_parse_attempts,
-                termination_reason=TerminationReason.JUDGE_FAILED,
-            )
+            calls.append(judge_call)
+            if judge_call.status == "SUCCESS":
+                judgment = parsed
 
-        # ------------------------------------------------------------------
-        # Phase 5: Format result, log, return
-        # ------------------------------------------------------------------
-        total_latency_ms = (time.monotonic() - start_time) * 1000
-        total_cost = self.provider.cost_accumulated
-
-        # Enrich metadata
-        metadata = DebateMetadata(
+        result = finish_review(
             request_id=request_id,
             job_id=None,
             task_type=task_type_enum,
             provider_mode=provider_mode_enum,
-            rounds_completed=1,
-            total_cost_usd=round(total_cost, 6),
-            total_latency_ms=round(total_latency_ms, 1),
-            models_used=list(models_used),
-            quorum_achieved=quorum_met,
-            termination_reason=TerminationReason.COMPLETED,
-            parse_attempts_total=total_parse_attempts,
+            start_time=start_time,
+            rounds=1,
+            total_cost=self.provider.cost_accumulated,
+            models_used={call.model_used for call in calls if call.model_used and call.model_used != "unknown"},
+            parse_attempts=sum(call.parse_attempts for call in calls),
+            qualifying_reviews=qualified,
+            anonymous_reviews=anonymous,
+            reason=stop,
+            judgment=judgment,
         )
-
-        # Enrich consensus with metadata and critiques
-        final = judge_parsed.model_copy(
-            update={
-                "debate_metadata": metadata,
-                "critiques_summary": anonymized,
-                "partial_return": False,
-            }
-        )
-
-        # Cap consensus_confidence at 0.95 (defense in depth)
-        if hasattr(final, "consensus_confidence") and final.consensus_confidence > 0.95:
-            final = final.model_copy(update={"consensus_confidence": 0.95})
-
         logger.info(
-            "quick_critique completed request_id=%s cost=%.6f latency=%.0fms "
-            "quorum=%s termination=%s",
+            "quick_critique request_id=%s cost=%.6f qualifying=%d readable=%d termination=%s",
             request_id,
-            total_cost,
-            total_latency_ms,
-            quorum_met,
-            "COMPLETED",
+            self.provider.cost_accumulated,
+            qualified,
+            len(anonymous),
+            result.debate_metadata.termination_reason.value,
         )
-
-        return final
-
-    # ------------------------------------------------------------------
-    # Partial / budget-exceeded result builders
-    # ------------------------------------------------------------------
-
-    def _build_partial_result(
-        self,
-        *,
-        request_id: str,
-        task_type_enum: Any,
-        provider_mode_enum: Any,
-        start_time: float,
-        critiques: list[Any],
-        call_results: list[CallResult],
-        models_used: set[str],
-        total_parse_attempts: int,
-        termination_reason: Any,
-    ) -> Any:
-        """Build a partial ConsensusSchema when quorum or judge fails."""
-        from debate_engine.schemas import (
-            ConsensusSchema,
-            DebateMetadata,
-        )
-
-        total_latency_ms = (time.monotonic() - start_time) * 1000
-        total_cost = self.provider.cost_accumulated
-
-        metadata = DebateMetadata(
-            request_id=request_id,
-            job_id=None,
-            task_type=task_type_enum,
-            provider_mode=provider_mode_enum,
-            rounds_completed=1,
-            total_cost_usd=round(total_cost, 6),
-            total_latency_ms=round(total_latency_ms, 1),
-            models_used=list(models_used),
-            quorum_achieved=False,
-            termination_reason=termination_reason,
-            parse_attempts_total=total_parse_attempts,
-        )
-
-        reason_str = (
-            str(termination_reason.value)
-            if hasattr(termination_reason, "value")
-            else str(termination_reason)
-        )
-
-        if "QUORUM" in reason_str:
-            conclusion = (
-                "Quorum not met (fewer than 2 of 3 reviewers returned "
-                "successfully). The following partial critique results are "
-                "provided for reference but should not be treated as a "
-                "reliable consensus."
-            )
-        else:
-            conclusion = (
-                "Judge call failed. The following are structured critiques "
-                "from individual reviewers, but they have not been "
-                "synthesized into a final consensus judgment."
-            )
-
-        return ConsensusSchema(
-            final_conclusion=conclusion,
-            consensus_confidence=0.0,
-            adopted_contributions={},
-            rejected_positions=[],
-            remaining_disagreements=[],
-            disagreement_confirmation=f"Partial return due to {reason_str}",
-            preserved_minority_opinions=[],
-            partial_return=True,
-            critiques_summary=critiques,
-            debate_metadata=metadata,
-        )
-
-    def _build_budget_exceeded_result(
-        self,
-        *,
-        request_id: str,
-        task_type_enum: Any,
-        provider_mode_enum: Any,
-        start_time: float,
-        cost_budget: float,
-        critiques: list[Any] | None = None,
-        call_results: list[CallResult] | None = None,
-        models_used: set[str] | None = None,
-        total_parse_attempts: int = 0,
-    ) -> Any:
-        """Build a partial ConsensusSchema when cost budget is exceeded."""
-        from debate_engine.schemas import (
-            ConsensusSchema,
-            DebateMetadata,
-            TerminationReason,
-        )
-
-        total_latency_ms = (time.monotonic() - start_time) * 1000
-        total_cost = self.provider.cost_accumulated
-
-        metadata = DebateMetadata(
-            request_id=request_id,
-            job_id=None,
-            task_type=task_type_enum,
-            provider_mode=provider_mode_enum,
-            rounds_completed=1,
-            total_cost_usd=round(total_cost, 6),
-            total_latency_ms=round(total_latency_ms, 1),
-            models_used=list(models_used or set()),
-            quorum_achieved=False,
-            termination_reason=TerminationReason.COST_BUDGET_EXCEEDED,
-            parse_attempts_total=total_parse_attempts,
-        )
-
-        has_critiques = bool(critiques)
-        return ConsensusSchema(
-            final_conclusion=(
-                f"Cost budget exceeded (${total_cost:.4f} >= ${cost_budget:.4f}). "
-                "No further LLM calls were made. Any available partial "
-                "critique results are provided below."
-            ),
-            consensus_confidence=0.0,
-            adopted_contributions={},
-            rejected_positions=[],
-            remaining_disagreements=[],
-            disagreement_confirmation="Cost budget exceeded before completion",
-            preserved_minority_opinions=[],
-            partial_return=has_critiques,
-            critiques_summary=critiques or [],
-            debate_metadata=metadata,
-        )
+        return result

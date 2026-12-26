@@ -404,7 +404,7 @@
             .masthead-nav .paper-variant-btn {margin-left:auto;min-width:44px;min-height:44px;justify-content:center;padding:0}
             .masthead-nav .paper-swatch-label {display:none}
             .line-code strong {display:block}
-            #replay .choices {align-items:stretch}
+            #replay .choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
             #replay .choices button {
                 flex:1 1 0;
                 min-inline-size:min-content;
@@ -440,17 +440,18 @@
         <main>
             <div class="opening">
                 <h1>What reaches the <em>judge?</em></h1>
-                <p>Three AI agents review the same code. A suggests a fix. C times out. Change B’s reply.</p>
+                <p>Three agents review a function. C times out. See what the judge can use from A and B.</p>
             </div>
             <section class="paper" aria-labelledby="replay-title" id="replay">
                 <div class="line">
                     <h2 id="replay-title">Three review calls</h2>
                     <span class="tag">Illustration · runs locally</span>
                 </div>
-                <div class="choices" role="group" aria-label="Change reviewer B’s reply">
-                    <button type="button" data-case="0" aria-pressed="true">Two replies</button>
-                    <button type="button" data-case="1" aria-pressed="false">One unreadable</button>
+                <div class="choices" role="group" aria-label="Compare replies from A and B">
+                    <button type="button" data-case="0" aria-pressed="true">Both readable</button>
+                    <button type="button" data-case="1" aria-pressed="false">B unreadable</button>
                     <button type="button" data-case="2" aria-pressed="false">Two timeouts</button>
+                <button type="button" data-case="3" aria-pressed="false">Both unreadable</button>
                 </div>
                 <div class="exhibit">
                     <div>
@@ -460,7 +461,7 @@ factorial(-1) → <strong>"Error: Negative number"</strong></pre>
                         <p class="hint">The caller expects a number. What happens when it gets text instead?</p>
                     </div>
                     <div class="traces">
-                        <div class="row" id="vote-a"><b>A</b><div><strong>Raise an exception.</strong><small>“Stop at the invalid input.”</small></div></div>
+                        <div class="row" id="vote-a"><b>A</b><div><strong id="a-title">Raise an exception.</strong><small id="a-why">“Stop at the invalid input.”</small></div></div>
                         <div class="row" id="vote-b"><b>B</b><div><strong id="vote-title"></strong><small id="vote-why"></small></div></div>
                         <div class="row dim"><b>C</b><div><strong>Timed out</strong></div></div>
                     </div>
@@ -584,19 +585,25 @@ factorial(-1) → <strong>"Error: Negative number"</strong></pre>
     const $ = id => document.getElementById(id);
     const endpoint = 'https://debate-engine-api.onrender.com';
     // The backend counts call status separately from parsed comments.
-    // This example gives the unreadable reply no fallback proposal.
+    // A malformed reply counts once and supplies no structured suggestion.
     const replies = [
         {key:'fix', status:'SUCCESS', title:'Return a blank value.', why:'“Let the caller decide.”',
          verdict:'The judge sees both suggestions without the reviewers’ names.'},
-        {key:'unreadable', status:'PARSE_FAILED', title:'Unreadable reply', why:'No usable fallback.',
+        {key:'unreadable', status:'PARSE_FAILED', title:'Unreadable reply', why:'The text could not be parsed.',
          verdict:'B’s call counts toward the minimum of two. Only A supplied a suggestion the judge can use.'},
         {key:'timeout', status:'TIMEOUT', title:'Timed out', why:'No reply arrived.',
-         verdict:'Only one call counts. The system can return A’s suggestion as a partial review.'}
+         verdict:'Only one call counts. The system can return A’s suggestion as a partial review.'},
+        {key:'neither', status:'PARSE_FAILED', title:'Unreadable reply', why:'The text could not be parsed.',
+         verdict:'A and B both count. Neither supplied a readable suggestion, so the judge has nothing to weigh.'}
     ];
     const options = Array.from(document.querySelectorAll('[data-case]'));
     function illustrate(reply) {
+        const loseA = reply.key === 'neither';
+        $('vote-a').className = loseA ? 'row unreadable' : 'row';
+        $('a-title').textContent = loseA ? reply.title : 'Raise an exception.';
+        $('a-why').textContent = loseA ? reply.why : '“Stop at the invalid input.”';
         const calls = [
-            {status:'SUCCESS', proposal:'A'},
+            loseA ? {status:'PARSE_FAILED', proposal:null} : {status:'SUCCESS', proposal:'A'},
             {status:reply.status, proposal:reply.status === 'SUCCESS' ? 'B' : null},
             {status:'TIMEOUT', proposal:null}
         ];
@@ -608,7 +615,7 @@ factorial(-1) → <strong>"Error: Negative number"</strong></pre>
         $('vote-why').textContent = reply.why;
         $('qualify').textContent = count + ' / ' + calls.length;
         $('parsed').textContent = String(readable.length);
-        $('judge-input').textContent = count < 2 ? 'Judge skipped' : (readable.length === 2 ? 'Judge gets two usable reviews' : 'Judge gets one usable review');
+        $('judge-input').textContent = count < 2 || !readable.length ? 'Judge skipped' : (readable.length === 2 ? 'Judge gets two usable reviews' : 'Judge gets one usable review');
         $('verdict').textContent = reply.verdict;
     }
     options.forEach((b,i) => b.onclick = () => {
@@ -736,6 +743,13 @@ Concerns:
                 || ![c.target_area,c.severity,c.defect_type,c.evidence,c.suggested_fix].every(v => typeof v === 'string'))) {
             throw new Error('invalid');
         }
+        // Older deployments send no counts. Don't derive missing call statuses from the comments.
+        const n = m.qualifying_reviews, readable = m.readable_critiques;
+        if ((n != null || readable != null) && (
+            !Number.isInteger(n) || n < 0 || n > 3 || readable !== cs.length || readable > n
+            || (m.termination_reason === 'COMPLETED' && (n < 2 || !readable || d.partial_return || !m.quorum_achieved))
+            || (m.termination_reason === 'NO_READABLE_CRITIQUES' && (n < 2 || readable !== 0))
+        )) throw new Error('invalid');
         if (request.body.task_type && request.body.task_type !== m.task_type) throw new Error('mismatch');
     }
     function render(d, request) {
@@ -745,6 +759,9 @@ Concerns:
         const heading = complete ? 'Review summary' : cs.length ? 'Partial review' : 'No readable comments';
         const pct = x => Math.round(100 * x) + '%';
         fragment.append(el('p', 'Task returned · ' + m.task_type + '   /   Quorum flag · ' + (m.quorum_achieved ? 'Yes' : 'No')));
+        if (m.qualifying_reviews != null) {
+            fragment.append(el('p', 'Calls counted · ' + m.qualifying_reviews + '/3   /   Readable reviews · ' + m.readable_critiques));
+        }
         if (m.termination_reason === 'JUDGE_FAILED') {
             fragment.append(el('p', 'The judge failed after the calls qualified. A partial result can reset the quorum flag.'));
         }

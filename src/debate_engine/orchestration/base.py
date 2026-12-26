@@ -108,7 +108,7 @@ def build_judge_summary(
     2. **DA-specific summary** -- all critiques where
        ``is_devil_advocate is True``.
     3. **Quorum status report** -- whether quorum was met and how many
-       reviewers succeeded.
+       calls counted and how many structured critiques can be read.
 
     Parameters
     ----------
@@ -125,11 +125,15 @@ def build_judge_summary(
     quorum_met, success_count = quorum_info
 
     # -- Module 1: Critiques grouped by severity --------------------------------
+    def severity(critique: Any) -> str:
+        value = getattr(critique, "severity", "MINOR")
+        return str(getattr(value, "value", value))
+
     severity_order = {"CRITICAL": 0, "MAJOR": 1, "MINOR": 2}
     sorted_critiques = sorted(
         critiques,
         key=lambda c: (
-            severity_order.get(getattr(c, "severity", "MINOR"), 3),
+            severity_order.get(severity(c), 3),
             -getattr(c, "confidence", 0.0),
         ),
     )
@@ -137,7 +141,7 @@ def build_judge_summary(
     module1_lines = ["## Module 1: Critiques by Severity\n"]
     current_severity: str | None = None
     for c in sorted_critiques:
-        sev = getattr(c, "severity", "MINOR")
+        sev = severity(c)
         if sev != current_severity:
             current_severity = sev
             module1_lines.append(f"### {sev}")
@@ -165,15 +169,12 @@ def build_judge_summary(
         f"Total DA critiques: {len(da_critiques)}\n",
     ]
     for c in da_critiques:
-        sev = getattr(c, "severity", "MINOR")
+        sev = severity(c)
         target = getattr(c, "target_area", "unspecified")
         defect = getattr(c, "defect_type", "GENERAL")
         evidence = getattr(c, "evidence", "")
         confidence = getattr(c, "confidence", 0.0)
-        module2_lines.append(
-            f"- [{sev}] {target}: {defect} (confidence={confidence:.2f})\n"
-            f"  Evidence: {evidence[:200]}"
-        )
+        module2_lines.append(f"- [{sev}] {target}: {defect} (confidence={confidence:.2f})\n  Evidence: {evidence[:200]}")
 
     # -- Module 3: Quorum status report ----------------------------------------
     total_roles = 3
@@ -181,14 +182,17 @@ def build_judge_summary(
     module3_lines = [
         "\n## Module 3: Quorum Status Report\n",
         f"Quorum met: {quorum_met}",
-        f"Successful reviewers: {success_count}/{total_roles}",
-        f"Failed reviewers: {failed_count}",
+        f"Qualifying review calls: {success_count}/{total_roles}",
+        f"Readable critiques: {len(critiques)}/{total_roles}",
+        f"Calls outside quorum: {failed_count}",
     ]
-    if failed_count > 0:
+    if len(critiques) < success_count:
         module3_lines.append(
-            "NOTE: Some reviewers failed to respond. Factor this "
-            "information gap into your confidence assessment."
+            "At least one counted call produced no structured critique. "
+            "Judge only the available evidence. Missing opinions do not indicate agreement."
         )
+    if failed_count > 0:
+        module3_lines.append("NOTE: Some reviewers failed to respond. Factor this information gap into your confidence assessment.")
 
     return "\n".join(module1_lines + module2_lines + module3_lines)
 
@@ -205,8 +209,8 @@ def check_quorum(results: list[CallResult]) -> tuple[bool, int]:
     -------
     tuple[bool, int]
         ``(quorum_met, success_count)`` where *quorum_met* is ``True`` when
-        at least 2 out of 3 roles returned successfully (SUCCESS or
-        PARSE_FAILED with content).
+        at least two of three roles have status SUCCESS or PARSE_FAILED.
+        Only a successfully parsed critique supplies evidence.
     """
     success_count = sum(1 for r in results if r.status in ("SUCCESS", "PARSE_FAILED"))
     quorum_met = success_count >= 2

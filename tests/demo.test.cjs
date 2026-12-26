@@ -30,14 +30,14 @@ function page(t, path = '') {
   return {calls, queue, $, doc:dom.window.document, send:() => $('submit-btn').onclick()};
 }
 
-test('all three illustrations run locally and distinguish the threshold from comments', t => {
+test('all four illustrations run locally and distinguish the threshold from comments', t => {
   const {doc, $, calls} = page(t);
-  for (const [i, expected] of [['2 / 3','2'],['2 / 3','1'],['1 / 3','1']].entries()) {
+  for (const [i, expected] of [['2 / 3','2'],['2 / 3','1'],['1 / 3','1'],['2 / 3','0']].entries()) {
     const button = doc.querySelector('[data-case="'+i+'"]');
     button.click();
     assert.equal(button.getAttribute('aria-pressed'), 'true');
     assert.deepEqual([$('qualify').textContent,$('parsed').textContent],expected);
-    assert.equal($('judge-input').textContent, ['Judge gets two usable reviews','Judge gets one usable review','Judge skipped'][i]);
+    assert.equal($('judge-input').textContent, ['Judge gets two usable reviews','Judge gets one usable review','Judge skipped','Judge skipped'][i]);
   }
   assert.equal(calls.length,0);
 });
@@ -156,5 +156,41 @@ test('a failed judge can return a false flag even after the minimum was met', as
   queue.push(() => ok(data));
   await send();
   assert.match($('chat-messages').textContent,/judge failed after the calls qualified/);
+  assert.equal($('metric-confidence').textContent,'—');
+});
+
+test('a second parse failure removes the last readable opinion without changing the call count', t => {
+  const {doc,$,calls} = page(t,'?reply=neither#replay');
+  assert.equal($('qualify').textContent,'2 / 3');
+  assert.equal($('parsed').textContent,'0');
+  assert.equal($('a-title').textContent,'Unreadable reply');
+  assert.equal($('judge-input').textContent,'Judge skipped');
+  doc.querySelector('[data-case="1"]').click();
+  assert.equal($('a-title').textContent,'Raise an exception.');
+  assert.equal($('qualify').textContent,'2 / 3');
+  assert.equal($('parsed').textContent,'1');
+  assert.equal($('judge-input').textContent,'Judge gets one usable review');
+  assert.equal(calls.length,0);
+});
+
+test('the result reports observed counts and rejects conflicting review data', async t => {
+  const {queue,$,send} = page(t);
+  const data = sample();
+  Object.assign(data.debate_metadata,{qualifying_reviews:2,readable_critiques:1});
+  queue.push(() => ok(data));
+  await send();
+  assert.match($('chat-messages').textContent,/Calls counted · 2\/3\s+\/\s+Readable reviews · 1/);
+  for (const [n,readable] of [[1,1],[2,2],['2',1],[4,1],[2,null],[null,1]]) {
+    Object.assign(data.debate_metadata,{qualifying_reviews:n,readable_critiques:readable});
+    queue.push(() => ok(data));
+    await send();
+    assert.ok($('receipt').hidden);
+    assert.equal($('chat-messages').textContent,'');
+  }
+  data.critiques_summary = [];
+  Object.assign(data.debate_metadata,{qualifying_reviews:2,readable_critiques:0,termination_reason:'NO_READABLE_CRITIQUES',quorum_achieved:false});
+  queue.push(() => ok(data));
+  await send();
+  assert.equal($('report-title').textContent,'No readable comments');
   assert.equal($('metric-confidence').textContent,'—');
 });

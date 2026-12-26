@@ -92,6 +92,7 @@ class TestEnums:
         assert set(TerminationReason) == {
             TerminationReason.COMPLETED,
             TerminationReason.QUORUM_FAILED,
+            TerminationReason.NO_READABLE_CRITIQUES,
             TerminationReason.JUDGE_FAILED,
             TerminationReason.COST_BUDGET_EXCEEDED,
             TerminationReason.CANCELLED,

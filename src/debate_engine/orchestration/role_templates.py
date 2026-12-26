@@ -338,7 +338,8 @@ You will receive a structured summary containing three modules:
 confidence within each group.
 2. **Devil's Advocate (DA) summary**: All critiques from the adversarial \
 perspective, highlighted separately.
-3. **Quorum status report**: How many reviewers succeeded vs. failed.
+3. **Quorum status report**: How many calls count and how many critiques you can read. \
+A reply that failed to parse can count as a call. Never infer agreement from missing evidence.
 
 ## Your Task
 
@@ -385,6 +386,12 @@ fields are present and all constraints are satisfied.
 # Template registry
 # ---------------------------------------------------------------------------
 
+GENERAL_ROLE_C = (
+    "As an independent reviewer, check whether the supplied examples support the main claim. "
+    "Identify missing boundary conditions and propose a concrete way to check them. "
+    "Follow the user's requested output schema. You are a regular reviewer."
+)
+
 ROLE_TEMPLATES: dict[str, dict[str, str]] = {
     TaskType.CODE_REVIEW.value: {
         "ROLE_A": CODE_REVIEW_ROLE_A,
@@ -417,7 +424,7 @@ def get_role_template(task_type: str, role_key: str) -> str:
     task_type:
         One of the ``TaskType`` enum values (e.g. ``"CODE_REVIEW"``).
     role_key:
-        One of ``"ROLE_A"``, ``"ROLE_B"``, or ``"DA_ROLE"``.
+        One of ``"ROLE_A"``, ``"ROLE_B"``, ``"ROLE_C"``, or ``"DA_ROLE"``.
 
     Returns
     -------
@@ -429,4 +436,5 @@ def get_role_template(task_type: str, role_key: str) -> str:
     KeyError
         If the task type or role key is not recognised.
     """
-    return ROLE_TEMPLATES[task_type][role_key]
+    templates = ROLE_TEMPLATES[task_type]
+    return GENERAL_ROLE_C if role_key == "ROLE_C" else templates[role_key]

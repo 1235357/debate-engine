@@ -30,6 +30,7 @@ from .base import (
     check_quorum,
     generate_request_id,
 )
+from .evidence import collect_reviews, finish_review, stop_before_judge
 from .role_templates import JUDGE_SYSTEM_PROMPT
 
 logger = logging.getLogger(__name__)
@@ -122,9 +123,7 @@ class DebateOrchestrator:
         provider_config: ProviderConfig | None = None,
         key_manager: APIKeyManager | None = None,
     ) -> None:
-        self.provider = LLMProvider(
-            provider_config or ProviderConfig.from_env(), key_manager=key_manager
-        )
+        self.provider = LLMProvider(provider_config or ProviderConfig.from_env(), key_manager=key_manager)
         self._task_store: dict[str, DebateJob] = {}
         self._cleanup_task: asyncio.Task | None = None
         # Initialize Redis storage
@@ -266,8 +265,6 @@ class DebateOrchestrator:
             # Lazy imports
             from debate_engine.schemas import (
                 ConsensusSchema,
-                DebateMetadata,
-                TerminationReason,
             )
             from debate_engine.schemas import (
                 ProviderMode as SchemaProviderMode,
@@ -305,22 +302,13 @@ class DebateOrchestrator:
             custom_prompts = getattr(config, "custom_role_prompts", None) or {}
 
             # Normalize convergence_mode to string for comparison
-            conv_mode_str = (
-                convergence_mode.value
-                if hasattr(convergence_mode, "value")
-                else str(convergence_mode)
-            )
+            conv_mode_str = convergence_mode.value if hasattr(convergence_mode, "value") else str(convergence_mode)
 
             roles = ["ROLE_A", "ROLE_B", "DA_ROLE"] if enable_da else ["ROLE_A", "ROLE_B", "ROLE_C"]
-            role_types = (
-                ["critic_a", "critic_b", "devil_advocate"]
-                if enable_da
-                else ["critic_a", "critic_b", "critic_c"]
-            )
+            role_types = ["critic_a", "critic_b", "devil_advocate"] if enable_da else ["critic_a", "critic_b", "critic_c"]
 
             models_used: set[str] = set()
             total_parse_attempts = 0
-            all_critiques: list[Any] = []
             rounds_data: list[dict[str, Any]] = []
 
             # ==============================================================
@@ -375,8 +363,6 @@ class DebateOrchestrator:
                 if cr.model_used:
                     models_used.add(cr.model_used)
 
-            all_critiques.extend(r1_critiques)
-
             # Anonymize
             r1_anonymized = anonymize_critiques(r1_critiques)
 
@@ -399,17 +385,13 @@ class DebateOrchestrator:
             # Convergence check
             # ==============================================================
             need_round2 = False
-            if max_rounds >= 2 and quorum_met:
+            if max_rounds >= 2 and quorum_met and r1_anonymized and self.provider.cost_accumulated < cost_budget:
                 if conv_mode_str == "CRITICAL_CLEARED":
                     critical_count = sum(
                         1
                         for c in r1_critiques
                         if getattr(c, "severity", None) == "CRITICAL"
-                        or (
-                            hasattr(c, "severity")
-                            and hasattr(c.severity, "value")
-                            and c.severity.value == "CRITICAL"
-                        )
+                        or (hasattr(c, "severity") and hasattr(c.severity, "value") and c.severity.value == "CRITICAL")
                     )
                     if critical_count > 0:
                         need_round2 = True
@@ -475,7 +457,6 @@ class DebateOrchestrator:
                     if cr.model_used:
                         models_used.add(cr.model_used)
 
-                all_critiques.extend(r2_critiques)
                 r2_anonymized = anonymize_critiques(r2_critiques)
                 r2_quorum, r2_success = check_quorum(r2_results)
 
@@ -501,142 +482,75 @@ class DebateOrchestrator:
                 return
 
             # ==============================================================
-            # Final: Judge summarization
-            # ==============================================================
-            job.current_phase = "judge_summarization"
-            job.progress_pct = 85
-            job.touch()
-            # Save to Redis
-            self._storage.save_job(job)
 
-            if not final_quorum:
-                job.status = "DONE"
-                job.result = self._build_partial_result(
-                    request_id=request_id,
-                    job_id=job_id,
-                    task_type_enum=task_type_enum,
-                    provider_mode_enum=provider_mode_enum,
-                    start_time=start_time,
-                    critiques=final_anonymized,
-                    models_used=models_used,
-                    total_parse_attempts=total_parse_attempts,
-                    rounds_completed=job.current_round,
-                    termination_reason=TerminationReason.QUORUM_FAILED,
-                )
-                job.progress_pct = 100
-                job.touch()
-                # Save to Redis
-                self._storage.save_job(job)
-                return
-
-            if self.provider.cost_accumulated >= cost_budget:
-                job.status = "DONE"
-                job.result = self._build_partial_result(
-                    request_id=request_id,
-                    job_id=job_id,
-                    task_type_enum=task_type_enum,
-                    provider_mode_enum=provider_mode_enum,
-                    start_time=start_time,
-                    critiques=final_anonymized,
-                    models_used=models_used,
-                    total_parse_attempts=total_parse_attempts,
-                    rounds_completed=job.current_round,
-                    termination_reason=TerminationReason.COST_BUDGET_EXCEEDED,
-                )
-                job.progress_pct = 100
-                job.touch()
-                # Save to Redis
-                self._storage.save_job(job)
-                return
-
-            judge_summary = build_judge_summary(final_anonymized, (final_quorum, final_success))
-
-            # Include round history in judge context if multi-round
-            if len(rounds_data) > 1:
-                round_history_text = "\n\n## Debate Round History\n"
-                for rd in rounds_data:
-                    round_history_text += (
-                        f"- Round {rd['round']}: {rd['critiques_count']} critiques, "
-                        f"quorum={'met' if rd['quorum_met'] else 'not met'}, "
-                        f"{rd['success_count']} successful reviewers\n"
-                    )
-                judge_summary += round_history_text
-
-            judge_parsed, judge_result = await self.provider.call(
-                messages=[{"role": "user", "content": judge_summary}],
-                system_prompt=JUDGE_SYSTEM_PROMPT,
-                response_model=ConsensusSchema,
-                role_type="judge",
-                temperature=0.2,
+            stop = stop_before_judge(
+                budget_exhausted=self.provider.cost_accumulated >= cost_budget,
+                qualifying_reviews=final_success,
+                readable_critiques=len(final_anonymized),
             )
-
-            total_parse_attempts += judge_result.parse_attempts
-            if judge_result.model_used:
-                models_used.add(judge_result.model_used)
-
-            if judge_result.status != "SUCCESS" or judge_parsed is None:
-                job.status = "DONE"
-                job.result = self._build_partial_result(
-                    request_id=request_id,
-                    job_id=job_id,
-                    task_type_enum=task_type_enum,
-                    provider_mode_enum=provider_mode_enum,
-                    start_time=start_time,
-                    critiques=final_anonymized,
-                    models_used=models_used,
-                    total_parse_attempts=total_parse_attempts,
-                    rounds_completed=job.current_round,
-                    termination_reason=TerminationReason.JUDGE_FAILED,
-                )
-                job.progress_pct = 100
+            judgment = None
+            if stop is None:
+                job.current_phase = "judge_summarization"
+                job.progress_pct = 85
                 job.touch()
-                return
+                # Save to Redis
+                self._storage.save_job(job)
+                judge_summary = build_judge_summary(final_anonymized, (final_quorum, final_success))
 
-            # ==============================================================
-            # Success
-            # ==============================================================
-            total_latency_ms = (time.monotonic() - start_time) * 1000
-            total_cost = self.provider.cost_accumulated
+                # Include round history in judge context if multi-round
+                if len(rounds_data) > 1:
+                    round_history_text = "\n\n## Debate Round History\n"
+                    for rd in rounds_data:
+                        round_history_text += (
+                            f"- Round {rd['round']}: {rd['critiques_count']} "
+                            f"{'critique' if rd['critiques_count'] == 1 else 'critiques'}, "
+                            f"quorum={'met' if rd['quorum_met'] else 'not met'}, "
+                            f"{rd['success_count']} qualifying calls\n"
+                        )
+                    judge_summary += round_history_text
 
-            metadata = DebateMetadata(
+                judge_parsed, judge_result = await self.provider.call(
+                    messages=[{"role": "user", "content": judge_summary}],
+                    system_prompt=JUDGE_SYSTEM_PROMPT,
+                    response_model=ConsensusSchema,
+                    role_type="judge",
+                    temperature=0.2,
+                )
+
+                total_parse_attempts += judge_result.parse_attempts
+                if judge_result.model_used:
+                    models_used.add(judge_result.model_used)
+
+                if judge_result.status == "SUCCESS":
+                    judgment = judge_parsed
+
+            job.result = finish_review(
                 request_id=request_id,
                 job_id=job_id,
                 task_type=task_type_enum,
                 provider_mode=provider_mode_enum,
-                rounds_completed=job.current_round,
-                total_cost_usd=round(total_cost, 6),
-                total_latency_ms=round(total_latency_ms, 1),
-                models_used=list(models_used),
-                quorum_achieved=final_quorum,
-                termination_reason=TerminationReason.COMPLETED,
-                parse_attempts_total=total_parse_attempts,
+                start_time=start_time,
+                rounds=job.current_round,
+                total_cost=self.provider.cost_accumulated,
+                models_used=models_used - {"unknown"},
+                parse_attempts=total_parse_attempts,
+                qualifying_reviews=final_success,
+                anonymous_reviews=final_anonymized,
+                reason=stop,
+                judgment=judgment,
             )
-
-            final = judge_parsed.model_copy(
-                update={
-                    "debate_metadata": metadata,
-                    "critiques_summary": final_anonymized,
-                    "partial_return": False,
-                }
-            )
-
-            # Cap confidence
-            if hasattr(final, "consensus_confidence") and final.consensus_confidence > 0.95:
-                final = final.model_copy(update={"consensus_confidence": 0.95})
-
             job.status = "DONE"
-            job.result = final
             job.progress_pct = 100
             job.touch()
-            # Save to Redis
             self._storage.save_job(job)
 
             logger.info(
-                "Debate completed: job_id=%s rounds=%d cost=%.6f latency=%.0fms",
+                "Debate completed job_id=%s rounds=%d qualifying=%d readable=%d termination=%s",
                 job_id,
                 job.current_round,
-                total_cost,
-                total_latency_ms,
+                final_success,
+                len(final_anonymized),
+                job.result.debate_metadata.termination_reason.value,
             )
 
         except asyncio.CancelledError:
@@ -740,7 +654,8 @@ class DebateOrchestrator:
         )
 
         async def _revise(idx: int, role: str, role_type: str) -> tuple[Any, CallResult]:
-            original_proposal = proposals[idx][0] if proposals[idx][0] else "(unavailable)"
+            item, call = proposals[idx]
+            original_proposal = item if call.status == "SUCCESS" and isinstance(item, ProposalSchema) else "(unavailable)"
             system_prompt = build_role_system_prompt(
                 role_type=role,
                 task_type=task_type,
@@ -757,11 +672,7 @@ class DebateOrchestrator:
                     f"--- End ---\n\n"
                     f"--- Cross-Critiques (anonymized) ---\n{critique_text}\n"
                     f"--- End ---"
-                    + (
-                        f"\n\n--- Revision Instructions ---\n{revision_instructions}\n--- End ---"
-                        if revision_instructions
-                        else ""
-                    )
+                    + (f"\n\n--- Revision Instructions ---\n{revision_instructions}\n--- End ---" if revision_instructions else "")
                 ),
             }
             return await self.provider.call(
@@ -811,14 +722,14 @@ class DebateOrchestrator:
         cost_budget: float,
     ) -> tuple[list[Any], list[CallResult]]:
         """Each role critiques the other roles' proposals."""
-        from debate_engine.schemas import CritiqueSchema
+        from debate_engine.schemas import CritiqueSchema, ProposalSchema
 
         async def _critique(idx: int, role: str, role_type: str) -> tuple[Any, CallResult]:
             others_text = ""
             for j, (prop, cr) in enumerate(proposals):
-                if j == idx or prop is None:
+                if j == idx or cr.status != "SUCCESS" or not isinstance(prop, ProposalSchema):
                     continue
-                others_text += f"\n### Proposal from another reviewer:\n{prop}\n"
+                others_text += f"\n### Proposal from another reviewer:\n{prop.model_dump_json(exclude={'role_id'})}\n"
 
             if not others_text:
                 others_text = "(No other proposals available for cross-critique)"
@@ -852,31 +763,7 @@ class DebateOrchestrator:
             return_exceptions=True,
         )
 
-        critiques: list[Any] = []
-        call_results: list[CallResult] = []
-        for idx, res in enumerate(results):
-            if isinstance(res, BaseException):
-                call_results.append(
-                    CallResult(
-                        status="ROLE_FAILED",
-                        error_message=str(res),
-                        model_used="unknown",
-                    )
-                )
-                continue
-
-            parsed, cr = res
-            call_results.append(cr)
-            if cr.status == "SUCCESS" and parsed is not None:
-                if hasattr(parsed, "role_id"):
-                    parsed = parsed.model_copy(update={"role_id": roles[idx]})
-                critiques.append(parsed)
-            elif cr.status == "PARSE_FAILED" and parsed is not None:
-                if hasattr(parsed, "role_id"):
-                    parsed = parsed.model_copy(update={"role_id": roles[idx]})
-                critiques.append(parsed)
-
-        return critiques, call_results
+        return collect_reviews(roles, results)
 
     # ------------------------------------------------------------------
     # Helpers
@@ -898,79 +785,6 @@ class DebateOrchestrator:
             return str(raw.value)
         return str(raw)
 
-    def _build_partial_result(
-        self,
-        *,
-        request_id: str,
-        job_id: str,
-        task_type_enum: Any,
-        provider_mode_enum: Any,
-        start_time: float,
-        critiques: list[Any],
-        models_used: set[str],
-        total_parse_attempts: int,
-        rounds_completed: int,
-        termination_reason: Any,
-    ) -> Any:
-        """Build a partial ConsensusSchema."""
-        from debate_engine.schemas import (
-            ConsensusSchema,
-            DebateMetadata,
-        )
-
-        total_latency_ms = (time.monotonic() - start_time) * 1000
-        total_cost = self.provider.cost_accumulated
-
-        metadata = DebateMetadata(
-            request_id=request_id,
-            job_id=job_id,
-            task_type=task_type_enum,
-            provider_mode=provider_mode_enum,
-            rounds_completed=rounds_completed,
-            total_cost_usd=round(total_cost, 6),
-            total_latency_ms=round(total_latency_ms, 1),
-            models_used=list(models_used),
-            quorum_achieved=False,
-            termination_reason=termination_reason,
-            parse_attempts_total=total_parse_attempts,
-        )
-
-        reason_str = (
-            str(termination_reason.value)
-            if hasattr(termination_reason, "value")
-            else str(termination_reason)
-        )
-
-        if "QUORUM" in reason_str:
-            conclusion = (
-                "Quorum not met during debate. The following partial "
-                "critique results are provided for reference."
-            )
-        elif "COST" in reason_str:
-            conclusion = (
-                "Cost budget exceeded during debate. No further LLM calls "
-                "were made. Any available partial results are below."
-            )
-        else:
-            conclusion = (
-                "Judge call failed during debate. The following are "
-                "structured critiques from individual reviewers without "
-                "a final consensus judgment."
-            )
-
-        return ConsensusSchema(
-            final_conclusion=conclusion,
-            consensus_confidence=0.0,
-            adopted_contributions={},
-            rejected_positions=[],
-            remaining_disagreements=[],
-            disagreement_confirmation=f"Partial return due to {reason_str}",
-            preserved_minority_opinions=[],
-            partial_return=True,
-            critiques_summary=critiques,
-            debate_metadata=metadata,
-        )
-
     # ------------------------------------------------------------------
     # Cleanup loop
     # ------------------------------------------------------------------
@@ -984,8 +798,7 @@ class DebateOrchestrator:
                 expired = [
                     jid
                     for jid, job in self._task_store.items()
-                    if job.status in ("DONE", "FAILED", "CANCELLED")
-                    and (now - job.updated_at).total_seconds() > _JOB_RETENTION_SECONDS
+                    if job.status in ("DONE", "FAILED", "CANCELLED") and (now - job.updated_at).total_seconds() > _JOB_RETENTION_SECONDS
                 ]
                 for jid in expired:
                     del self._task_store[jid]

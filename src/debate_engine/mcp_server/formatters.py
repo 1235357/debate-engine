@@ -84,6 +84,10 @@ def format_consensus_as_markdown(consensus: Any) -> str:
         lines.append(f"| Provider Mode | {pm_str} |")
         lines.append(f"| Rounds Completed | {getattr(metadata, 'rounds_completed', 'N/A')} |")
         lines.append(f"| Quorum Achieved | {getattr(metadata, 'quorum_achieved', 'N/A')} |")
+        if getattr(metadata, "qualifying_reviews", None) is not None:
+            lines.append(f"| Qualifying review calls | {metadata.qualifying_reviews}/3 |")
+        if getattr(metadata, "readable_critiques", None) is not None:
+            lines.append(f"| Readable critiques | {metadata.readable_critiques}/3 |")
         cost = getattr(metadata, "total_cost_usd", 0.0)
         lines.append(f"| Total Cost | ${cost:.4f} |")
         latency = getattr(metadata, "total_latency_ms", 0.0)

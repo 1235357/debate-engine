@@ -20,6 +20,21 @@ DebateEngine asks three reviewer roles to examine the same input. Each critique 
 
 The [quorum check](src/debate_engine/orchestration/base.py) counts both `SUCCESS` and `PARSE_FAILED` statuses toward its threshold of two. Two qualifying calls can therefore include a parse failure. Inspect the returned critiques before interpreting confidence. Role labels are replaced, but the devil's advocate flag remains visible. Several roles may use the same model.
 
+### What the two counts mean
+
+In [the local replay](https://1235357.github.io/debate-engine/?reply=unreadable#replay), C times out and B returns text the parser cannot use. A still supplies one suggestion. Now [make both replies unreadable](https://1235357.github.io/debate-engine/?reply=neither#replay). The call count holds at two while the last piece of evidence disappears.
+
+| Final review round | Calls counted | Readable critiques | Next step |
+| --- | ---: | ---: | --- |
+| A and B return structured critiques | 2 | 2 | Ask the judge to weigh both. |
+| Only B's reply fails to parse | 2 | 1 | Show A's critique and tell the judge what is missing. |
+| Neither reply parses | 2 | 0 | Skip judgment and return `NO_READABLE_CRITIQUES`. |
+| A replies and both others time out | 1 | 1 | Return A's critique with `QUORUM_FAILED`. |
+
+Read `debate_metadata.qualifying_reviews` alongside `readable_critiques`. Both refer to the final round. Earlier records may omit these fields. If the judge fails after two calls qualify, the result retains the counts and comments, with `JUDGE_FAILED`, zero confidence and the legacy `quorum_achieved` flag set to false. `partial_return` indicates whether a stopped run has any usable critiques to show. Check `termination_reason` even when that flag is false.
+
+[Trace the decision in Python](src/debate_engine/orchestration/evidence.py) · [Try the provider parsing cases](tests/test_review_inputs.py) · [Follow a two-round run through storage](tests/test_round_evidence.py). The tests use local stand-ins for external completions and storage. Hosted services may run a different revision.
+
 ## Quick Start
 
 ### Install from a checkout with Python 3.11 or newer

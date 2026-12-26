@@ -36,7 +36,10 @@ class DebateMetadata(BaseModel):
     total_cost_usd: float = Field(default=0.0, ge=0.0)
     total_latency_ms: float = Field(default=0.0, ge=0.0)
     models_used: list[str] = Field(default_factory=list)
-    quorum_achieved: bool = Field(...)
+    quorum_achieved: bool = Field(..., description="Legacy flag for a completed judgment with quorum.")
+    # Older results have no call counts. A missing value must remain distinguishable from zero.
+    qualifying_reviews: int | None = Field(default=None, ge=0, le=3, description="Final round review calls with SUCCESS or PARSE_FAILED.")
+    readable_critiques: int | None = Field(default=None, ge=0, le=3, description="Structured critiques retained from the final round.")
     termination_reason: TerminationReason = Field(...)
     parse_attempts_total: int = Field(default=0, ge=0)
 
