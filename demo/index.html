@@ -308,8 +308,7 @@
         .line, .links {justify-content:space-between}
         .line {margin-bottom:.8rem}
         .opening {padding:clamp(1.6rem,3.6vw,3rem) 0 1.5rem}
-        .eyebrow, .caption {font:500 .79rem/1.4 var(--font-mono);letter-spacing:.015em;color:var(--blue)}
-        .eyebrow {letter-spacing:.1em;text-transform:uppercase}
+        .caption {font:500 .79rem/1.4 var(--font-mono);letter-spacing:.015em;color:var(--blue)}
         h1, h2, h3 {font:550 2.05rem/1.1 var(--font-display);letter-spacing:-.028em;text-wrap:balance;color:var(--ink)}
         h1 {font-size:clamp(2.35rem,5vw,4.5rem);margin:.55rem 0 .72rem}
         h1 em {font-weight:450;color:var(--blue)}
@@ -389,12 +388,14 @@
             .masthead-inner {display:block}
             .masthead-nav {justify-content:flex-start;flex-wrap:wrap}
             .masthead-nav a {min-height:44px}
-            .masthead-nav a[href*="universe"],.masthead-nav a[href*="github.com/"],.masthead-nav a[href$="github.io/"] {display:none}
+            .masthead-nav a[href*="universe"],.masthead-nav a[href*="github.com/"] {display:none}
             .choices {gap:.4rem}
             .choices button {padding:.45rem .6rem}
             .send select,textarea {font-size:1rem}
             .exhibit {margin-top:1.2rem}
-            .gate {padding:1rem}
+            .gate {padding:1rem; grid-row:1; gap:.55rem}
+            .traces {grid-row:2}
+            #judge-input {font-family:inherit;font-size:1.05rem;font-weight:600}
             .links {justify-content:flex-start}
         }
         @media(max-width:480px) {
@@ -432,23 +433,21 @@
                     <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine.html" target="_blank" rel="noopener noreferrer">Engineering Notes ↗</a>
                     <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">Project map ↗</a>
                     <a href="https://github.com/1235357/debate-engine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                    <a href="https://1235357.github.io/" target="_top">Portfolio →</a>
                     <button type="button" class="paper-variant-btn" id="paper-variant-btn" aria-label="Switch paper ink between Sunlit Klein and Forest Ink" aria-pressed="false" title="Paper ink: Sunlit · Klein / Forest"><span class="paper-swatch-dot" aria-hidden="true"></span><span class="paper-swatch-label">Forest</span></button>
                 </nav>
             </div>
         </header>
         <main>
             <div class="opening">
-                <div class="eyebrow">DebateEngine · AI review</div>
-                <h1>Did the reviewers <em>agree?</em></h1>
-                <p>Three reviewers read the same code. Change one reply and see which suggestions reach the judge.</p>
+                <h1>What reaches the <em>judge?</em></h1>
+                <p>Three AI agents review the same code. A suggests a fix. C times out. Change B’s reply.</p>
             </div>
             <section class="paper" aria-labelledby="replay-title" id="replay">
                 <div class="line">
-                    <h2 id="replay-title">Follow one review</h2>
+                    <h2 id="replay-title">Three review calls</h2>
                     <span class="tag">Illustration · runs locally</span>
                 </div>
-                <div class="choices" role="group" aria-label="What came back from the reviewers">
+                <div class="choices" role="group" aria-label="Change reviewer B’s reply">
                     <button type="button" data-case="0" aria-pressed="true">Two replies</button>
                     <button type="button" data-case="1" aria-pressed="false">One unreadable</button>
                     <button type="button" data-case="2" aria-pressed="false">Two timeouts</button>
@@ -466,7 +465,7 @@ factorial(-1) → <strong>"Error: Negative number"</strong></pre>
                         <div class="row dim"><b>C</b><div><strong>Timed out</strong></div></div>
                     </div>
                     <div class="gate" aria-live="polite" aria-atomic="true">
-                        <p class="caption">At the judge’s desk</p>
+                        <p class="caption" id="judge-input"></p>
                         <div class="counts"><div><strong id="qualify"></strong> calls counted</div><div><strong id="parsed"></strong> readable</div></div>
                         <p id="verdict"></p>
                     </div>
@@ -584,23 +583,44 @@ factorial(-1) → <strong>"Error: Negative number"</strong></pre>
     'use strict';
     const $ = id => document.getElementById(id);
     const endpoint = 'https://debate-engine-api.onrender.com';
-    const cases = [
-        ['Return a blank value.', '“Let the caller decide.”', 'Two calls qualify. The reviewers disagree about what the function should do. The judge sees both proposals.'],
-        ['Unreadable reply', 'The call returned text the parser could not read.', 'Both calls count toward the minimum of two. B’s reply has no usable fallback here, so only A’s proposal reaches the judge.'],
-        ['Timed out', 'No reply arrived.', 'One call counts. The judge needs two. A’s comment can still come back as a partial review.']
+    // The backend counts call status separately from parsed comments.
+    // This example gives the unreadable reply no fallback proposal.
+    const replies = [
+        {key:'fix', status:'SUCCESS', title:'Return a blank value.', why:'“Let the caller decide.”',
+         verdict:'The judge sees both suggestions without the reviewers’ names.'},
+        {key:'unreadable', status:'PARSE_FAILED', title:'Unreadable reply', why:'No usable fallback.',
+         verdict:'B’s call counts toward the minimum of two. Only A supplied a suggestion the judge can use.'},
+        {key:'timeout', status:'TIMEOUT', title:'Timed out', why:'No reply arrived.',
+         verdict:'Only one call counts. The system can return A’s suggestion as a partial review.'}
     ];
     const options = Array.from(document.querySelectorAll('[data-case]'));
-    function illustrate(i) {
-        options.forEach((b,n) => b.setAttribute('aria-pressed', String(n === i)));
-        $('vote-b').className = ['row','row unreadable','row dim'][i];
-        $('vote-title').textContent = cases[i][0];
-        $('vote-why').textContent = cases[i][1];
-        $('qualify').textContent = i === 2 ? '1 / 3' : '2 / 3';
-        $('parsed').textContent = i === 0 ? '2' : '1';
-        $('verdict').textContent = cases[i][2];
+    function illustrate(reply) {
+        const calls = [
+            {status:'SUCCESS', proposal:'A'},
+            {status:reply.status, proposal:reply.status === 'SUCCESS' ? 'B' : null},
+            {status:'TIMEOUT', proposal:null}
+        ];
+        const count = calls.filter(c => ['SUCCESS','PARSE_FAILED'].includes(c.status)).length;
+        const readable = calls.map(c => c.proposal).filter(Boolean);
+        options.forEach((b,n) => b.setAttribute('aria-pressed', String(replies[n] === reply)));
+        $('vote-b').className = 'row' + ({PARSE_FAILED:' unreadable', TIMEOUT:' dim'}[reply.status] || '');
+        $('vote-title').textContent = reply.title;
+        $('vote-why').textContent = reply.why;
+        $('qualify').textContent = count + ' / ' + calls.length;
+        $('parsed').textContent = String(readable.length);
+        $('judge-input').textContent = count < 2 ? 'Judge skipped' : (readable.length === 2 ? 'Judge gets two usable reviews' : 'Judge gets one usable review');
+        $('verdict').textContent = reply.verdict;
     }
-    options.forEach((b,i) => b.onclick = () => illustrate(i));
-    illustrate(0);
+    options.forEach((b,i) => b.onclick = () => {
+        illustrate(replies[i]);
+        if (window.self !== window.top || !/^https?:$/.test(location.protocol)) return;
+        const url = new URL(location.href);
+        url.searchParams.set('reply', replies[i].key);
+        url.hash = 'replay';
+        history.replaceState(history.state, '', url);
+    });
+    const initial = new URLSearchParams(location.search).get('reply');
+    illustrate(replies.find(r => r.key === initial) || replies[0]);
 
     const fields = [$('input-content'), $('task-type'), $('model-select')];
     const [input, task, model] = fields;

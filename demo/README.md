@@ -1,6 +1,6 @@
 # Follow a review
 
-Open the [demo](https://1235357.github.io/debate-engine/) and choose **One unreadable**. Two calls still count, yet the judge has just one proposal in this example. Change to **Two timeouts**. A’s comment is unchanged. The judge now has too few calls to proceed. The illustration runs entirely in the page.
+Open the [demo](https://1235357.github.io/debate-engine/) and choose **One unreadable**. Two calls still count, yet the judge has just one proposal in this example. Choose **Two timeouts**. A’s comment is unchanged. The judge now has too few calls to proceed. The illustration runs locally. [Reopen the unreadable reply](https://1235357.github.io/debate-engine/?reply=unreadable#replay) to trace B’s call again. The link saves only the example choice.
 
 ## What does the menu send?
 

@@ -14,10 +14,10 @@ const sample = (task = 'CODE_REVIEW') => ({
   debate_metadata: {models_used:['test model'], task_type:task, quorum_achieved:true,
     termination_reason:'COMPLETED', rounds_completed:1, total_cost_usd:.003, total_latency_ms:48}
 });
-function page(t) {
+function page(t, path = '') {
   const calls = [], queue = [];
   const dom = new JSDOM(html, {
-    url:'https://example.test/debate-engine/', runScripts:'dangerously',
+    url:'https://example.test/debate-engine/' + path, runScripts:'dangerously',
     beforeParse(w) {
       w.fetch = async (url, opt) => {
         calls.push([new URL(url).pathname, opt.body && JSON.parse(opt.body)]);
@@ -37,8 +37,26 @@ test('all three illustrations run locally and distinguish the threshold from com
     button.click();
     assert.equal(button.getAttribute('aria-pressed'), 'true');
     assert.deepEqual([$('qualify').textContent,$('parsed').textContent],expected);
+    assert.equal($('judge-input').textContent, ['Judge gets two usable reviews','Judge gets one usable review','Judge skipped'][i]);
   }
   assert.equal(calls.length,0);
+});
+
+test('replay links restore only B’s choice without sending or copying the draft', t => {
+  const {doc,$,calls} = page(t,'?reply=unreadable#replay');
+  assert.equal($('judge-input').textContent,'Judge gets one usable review');
+  $('input-content').value = 'leave this on the page';
+  doc.querySelector('[data-case="2"]').click();
+  assert.equal(doc.location.search,'?reply=timeout');
+  assert.equal(doc.location.hash,'#replay');
+  assert.equal(doc.defaultView.history.length,1);
+  const reloaded = page(t,doc.location.search + doc.location.hash);
+  assert.equal(reloaded.$('judge-input').textContent,'Judge skipped');
+  assert.notEqual(reloaded.$('input-content').value,$('input-content').value);
+  const unknown = page(t,'?reply=other#review');
+  assert.equal(unknown.doc.location.hash,'#review');
+  assert.equal(unknown.$('judge-input').textContent,'Judge gets two usable reviews');
+  assert.equal(calls.length + reloaded.calls.length + unknown.calls.length,0);
 });
 
 test('explicit modes preserve the text and agree with the request preview', async t => {
