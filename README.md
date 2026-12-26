@@ -14,7 +14,7 @@ DebateEngine asks three reviewer roles to examine the same input. Each critique 
 
 | Entry point | Behavior |
 | --- | --- |
-| [Pages demo](demo/index.html) | Sends the submitted text and requested model to a hosted `/api/chat` endpoint. This runs a single quick critique. Use public examples and check the models reported in the response. |
+| [Pages demo](demo/index.html) | Change one reply locally to see when a judge can proceed. For a live review, an explicit choice sends the text and task to `/api/quick-critique`. “Let the service choose” sends the message and requested model to `/api/chat`. Preview the request before sending a public example. |
 | [QuickCritiqueEngine](src/debate_engine/orchestration/quick_critique.py) or `POST /v1/quick-critique` | Runs three concurrent roles. The devil's advocate is enabled by default and can be disabled. Check `partial_return` and the termination reason before using the conclusion. |
 | `POST /v1/debate` | Submits a job for one or two rounds. Poll `GET /v1/debate/{job_id}` with the returned job ID. |
 

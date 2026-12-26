@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#fbfaf8">
-    <meta name="description" content="DebateEngine Lab — Interactive multi-agent critique and review workbench by Zhentong (Tony) Ye.">
+    <meta name="description" content="Follow three review calls through a quorum check. Try a live code, answer or design review in DebateEngine.">
     <title>DebateEngine Lab — Zhentong (Tony) Ye</title>
     <script>(function(){try{var p=new URLSearchParams(location.search);if(p.get("embed")==="1"||p.get("present")==="1"){document.documentElement.classList.add("embed-mode");}if(localStorage.getItem("sunlit-paper-variant")==="forest"){document.documentElement.setAttribute("data-paper","forest");}}catch(e){}})();</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -301,1083 +301,110 @@
             }
         }
 
-        /* ============================================
-           Editorial Framing & Workbench Controls Header
-           ============================================ */
-        .lab-intro {
-            background: var(--sheet);
-            border-bottom: 1px solid var(--line-subtle);
-        }
-
-        .lab-intro-inner {
-            max-width: var(--measure);
-            margin: 0 auto;
-            padding: 14px var(--gutter) 12px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px 24px;
-        }
-
-        .lab-framing {
-            max-width: 720px;
-        }
-
-        .lab-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--blue);
-            margin-bottom: 3px;
-        }
-
-        .lab-title-row {
-            display: flex;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 8px 12px;
-            margin-bottom: 4px;
-        }
-
-        .logo {
-            font-family: var(--font-display);
-            font-size: clamp(23px, 2.5vw, 30px);
-            font-weight: 560;
-            letter-spacing: -0.025em;
-            line-height: 1.24;
-            color: var(--ink);
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            gap: 10px 10px;
-            position: relative;
-        }
-
-        h1 em.brush-accent {
-            font-style: italic;
-            font-weight: 445;
-            color: var(--blue, var(--accent, #002fa7));
-            position: relative;
-            display: inline-block;
-            white-space: nowrap;
-        }
-
-        h1 em.brush-accent svg {
-            position: absolute;
-            left: -0.02em;
-            bottom: -0.19em;
-            width: 103%;
-            height: 0.18em;
-            overflow: visible;
-            pointer-events: none;
-            fill: none;
-            stroke: currentColor;
-            stroke-width: 2.55;
-            stroke-linecap: round;
-        }
-
-        .version-badge {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--muted);
-            background: var(--surface);
-            border: 1px solid var(--line);
-            padding: 2px 8px;
-            border-radius: var(--radius-pill);
-            letter-spacing: 0;
-            transition: border-color 180ms var(--ease-out), color 180ms var(--ease-out);
-        }
-
-        .lab-description {
-            font-size: 14.5px;
-            line-height: 1.55;
-            color: var(--body);
-            max-width: 68ch;
-        }
-
-        .role-legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 8px;
-        }
-
-        .role-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 3px 10px;
-            border-radius: var(--radius-pill);
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid transparent;
-        }
-
-        .role-pill-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .role-pill.critic {
-            background: var(--cinnabar-wash);
-            color: var(--cinnabar);
-            border-color: rgba(158, 59, 40, 0.22);
-        }
-        .role-pill.critic .role-pill-dot { background: var(--cinnabar); }
-
-        .role-pill.consensus {
-            background: var(--celadon-wash);
-            color: var(--celadon);
-            border-color: rgba(21, 94, 74, 0.22);
-        }
-        .role-pill.consensus .role-pill-dot { background: var(--celadon); }
-
-        .role-pill.judge {
-            background: var(--brass-wash);
-            color: var(--brass);
-            border-color: rgba(125, 86, 18, 0.24);
-        }
-        .role-pill.judge .role-pill-dot { background: var(--brass); }
-
-        /* Controls Bar inside Intro */
-        .header-info {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            background: var(--surface);
-            padding: 10px 12px;
-            border-radius: var(--radius);
-            border: 1px solid var(--line);
-        }
-
-        .model-selector {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-        }
-
-        .control-micro-label {
-            font-family: var(--font-mono);
-            font-size: 10.5px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--muted);
-            padding-left: 2px;
-        }
-
-        .model-select {
-            min-height: 44px;
-            background: var(--elevated);
-            color: var(--ink);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-sm);
-            padding: 8px 12px;
-            font-family: var(--font-sans);
-            font-size: 13.5px;
-            font-weight: 500;
-            cursor: pointer;
-            min-width: 175px;
-            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-        }
-
-        .model-select:focus {
-            outline: none;
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px var(--blue-wash);
-        }
-
-        .model-select option {
-            background: var(--elevated);
-            color: var(--ink);
-        }
-
-        .header-badges {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            align-items: center;
-        }
-
-        .model-badge {
-            background: var(--elevated);
-            color: var(--graphite);
-            border: 1px solid var(--line-subtle);
-            padding: 6px 10px;
-            border-radius: var(--radius-pill);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: var(--font-mono);
-            font-size: 11.5px;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-
-        /* ============================================
-           Main Workbench
-           ============================================ */
-        main {
-            flex: 1;
-            display: flex;
-            max-width: var(--measure);
-            margin: 0 auto;
-            width: 100%;
-            padding: 14px var(--gutter) 24px;
-            gap: 18px;
-            align-items: flex-start;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 300px;
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .sidebar-section {
-            background: var(--elevated);
-            border-radius: var(--radius);
-            padding: 14px;
-            box-shadow: var(--shadow-paper);
-            border: 1px solid var(--line);
-        }
-
-        .sidebar-section h3 {
-            margin-bottom: 10px;
-            color: var(--ink);
-            font-family: var(--font-display);
-            font-size: 17px;
-            font-weight: 600;
-            letter-spacing: -0.01em;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid var(--line-subtle);
-        }
-
-        /* Flow Diagram */
-        .flow-diagram {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .flow-step {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 8px 10px;
-            background: var(--surface);
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--line-subtle);
-            border-left: 3px solid var(--blue);
-            transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
-        }
-
-        .flow-step[data-role="critic"],
-        .flow-step[data-role="con"] {
-            border-left-color: var(--cinnabar);
-        }
-
-        .flow-step[data-role="judge"] {
-            border-left-color: var(--brass);
-        }
-
-        .flow-step[data-role="consensus"] {
-            border-left-color: var(--celadon);
-        }
-
-        .flow-step.active {
-            border-color: var(--celadon);
-            border-left-color: var(--celadon);
-            background: var(--celadon-wash);
-        }
-
-        .flow-step-icon {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            font-weight: 600;
-            width: 28px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--blue-wash);
-            color: var(--blue);
-            border: 1px solid rgba(0, 47, 167, 0.2);
-            border-radius: 50%;
-            flex-shrink: 0;
-            margin-top: 1px;
-        }
-
-        .flow-step[data-role="critic"] .flow-step-icon,
-        .flow-step[data-role="con"] .flow-step-icon {
-            background: var(--cinnabar-wash);
-            color: var(--cinnabar);
-            border-color: rgba(158, 59, 40, 0.25);
-        }
-
-        .flow-step[data-role="judge"] .flow-step-icon {
-            background: var(--brass-wash);
-            color: var(--brass);
-            border-color: rgba(125, 86, 18, 0.28);
-        }
-
-        .flow-step[data-role="consensus"] .flow-step-icon {
-            background: var(--celadon-wash);
-            color: var(--celadon);
-            border-color: rgba(21, 94, 74, 0.25);
-        }
-
-        .flow-step.active .flow-step-icon {
-            background: var(--celadon);
-            color: #ffffff;
-            border-color: var(--celadon);
-        }
-
-        .flow-step-content h4 {
-            font-size: 13.5px;
-            font-weight: 600;
-            margin-bottom: 2px;
-            color: var(--ink);
-        }
-
-        .flow-step-content p {
-            font-size: 12.5px;
-            color: var(--muted);
-            line-height: 1.45;
-        }
-
-        /* System Metrics */
-        .metrics {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-        }
-
-        .metric-card {
-            background: var(--surface);
-            padding: 12px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--line-subtle);
-            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
-        }
-
-        .metric-header {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .metric-name {
-            font-size: 11.5px;
-            color: var(--muted);
-            font-weight: 500;
-        }
-
-        .metric-value {
-            font-family: var(--font-mono);
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--blue);
-            line-height: 1.2;
-        }
-
-        .metric-unit {
-            font-size: 12px;
-            color: var(--muted);
-            margin-left: 2px;
-            font-weight: 500;
-        }
-
-        /* Chat Workbench Container */
-        .chat-container {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            background: var(--elevated);
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-paper);
-            overflow: hidden;
-        }
-
-        .chat-messages {
-            flex: 0 1 auto;
-            min-height: 120px;
-            max-height: 440px;
-            padding: 16px 20px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            background: var(--sheet);
-        }
-
-        .message {
-            max-width: 84%;
-            animation: slideIn 220ms var(--ease-out);
-        }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .user-message {
-            align-self: flex-end;
-        }
-
-        .agent-message {
-            align-self: flex-start;
-        }
-
-        .message-content {
-            padding: 16px 18px;
-            border-radius: var(--radius);
-            position: relative;
-            background: var(--elevated);
-            border: 1px solid var(--line);
-            border-left: 3px solid var(--blue);
-            box-shadow: var(--shadow-paper);
-            color: var(--body);
-        }
-
-        .user-message .message-content {
-            background: var(--blue);
-            color: #ffffff;
-            border: 1px solid var(--blue-deep);
-            border-left: 1px solid var(--blue-deep);
-            border-bottom-right-radius: 3px;
-        }
-
-        .agent-message.critic .message-content {
-            background: var(--cinnabar-wash);
-            border-color: rgba(158, 59, 40, 0.22);
-            border-left: 4px solid var(--cinnabar);
-            border-bottom-left-radius: 3px;
-        }
-
-        .agent-message.devil-advocate .message-content {
-            background: var(--cinnabar-wash);
-            border-color: rgba(158, 59, 40, 0.34);
-            border-left: 4px solid var(--cinnabar);
-            border-bottom-left-radius: 3px;
-        }
-
-        .agent-message.judge .message-content {
-            background: var(--brass-wash);
-            border-color: rgba(125, 86, 18, 0.28);
-            border-left: 4px solid var(--brass);
-            border-bottom-left-radius: 3px;
-        }
-
-        .agent-message.consensus .message-content {
-            background: var(--celadon-wash);
-            border-color: rgba(21, 94, 74, 0.26);
-            border-left: 4px solid var(--celadon);
-            border-bottom-left-radius: 3px;
-        }
-
-        .message-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 10px;
-            font-size: 12.5px;
-        }
-
-        .message-role {
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--ink);
-        }
-
-        .agent-message.critic .message-role,
-        .agent-message.devil-advocate .message-role {
-            color: var(--cinnabar);
-        }
-
-        .agent-message.judge .message-role {
-            color: var(--brass);
-        }
-
-        .agent-message.consensus .message-role {
-            color: var(--celadon);
-        }
-
-        .user-message .message-role {
-            color: #ffffff;
-        }
-
-        .message-meta {
-            font-family: var(--font-mono);
-            color: var(--muted);
-            font-size: 11.5px;
-        }
-
-        .user-message .message-meta {
-            color: rgba(255, 255, 255, 0.78);
-        }
-
-        .message-body {
-            line-height: 1.6;
-            font-size: 14.5px;
-            overflow-wrap: anywhere;
-        }
-
-        .message-body p {
-            margin: 0;
-        }
-
-        .message-body pre {
-            white-space: pre-wrap;
-            font-family: var(--font-mono);
-            font-size: 13px;
-        }
-
-        .critique-card {
-            background: var(--elevated);
-            border: 1px solid rgba(158, 59, 40, 0.2);
-            padding: 14px;
-            border-radius: var(--radius-sm);
-            margin-top: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 13.5px;
-        }
-
-        .consensus-verdict {
-            background: var(--celadon-wash);
-            border: 1px solid rgba(21, 94, 74, 0.25);
-            border-left: 3px solid var(--celadon);
-            padding: 14px;
-            border-radius: var(--radius-sm);
-            margin-top: 6px;
-        }
-
-        .consensus-verdict h4 {
-            color: var(--celadon);
-            font-size: 14px;
-            margin-bottom: 6px;
-        }
-
-        .quorum-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
-            margin: 10px 0 12px;
-        }
-
-        .quorum-stat {
-            background: var(--elevated);
-            border: 1px solid var(--line-subtle);
-            padding: 10px 12px;
-            border-radius: var(--radius-sm);
-            font-size: 13px;
-        }
-
-        .quorum-stat-label {
-            display: block;
-            font-size: 11px;
-            font-family: var(--font-mono);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--muted);
-            margin-bottom: 3px;
-        }
-
-        .quorum-stat-val {
-            font-weight: 700;
-            color: var(--ink);
-        }
-
-        .quorum-stat-val.accent {
-            color: var(--blue);
-            font-family: var(--font-mono);
-            font-size: 17px;
-        }
-
-        .message-thought {
-            background: var(--elevated);
-            padding: 12px 14px;
-            border-radius: var(--radius-sm);
-            margin-top: 12px;
-            font-size: 13px;
-            color: var(--muted);
-            border: 1px solid var(--line-subtle);
-            border-left: 3px solid var(--line-strong);
-        }
-
-        .message-thought h5 {
-            font-family: var(--font-mono);
-            font-size: 11.5px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--brass);
-            margin-bottom: 6px;
-        }
-
-        .user-message .message-thought {
-            background: rgba(255, 255, 255, 0.12);
-            color: rgba(255, 255, 255, 0.9);
-            border-color: rgba(255, 255, 255, 0.25);
-        }
-
-        /* Chat Input Area */
-        .chat-input-area {
-            padding: 16px 20px 18px;
-            border-top: 1px solid var(--line);
-            background: var(--elevated);
-        }
-
-        .input-container {
-            display: flex;
-            gap: 12px;
-            align-items: flex-end;
-        }
-
-        .input-textarea {
-            flex: 1;
-        }
-
-        .input-textarea textarea {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            resize: vertical;
-            min-height: 92px;
-            font-family: var(--font-mono);
-            font-size: 13.5px;
-            line-height: 1.55;
-            background: var(--sheet);
-            color: var(--ink);
-            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-        }
-
-        .input-textarea textarea::placeholder {
-            color: var(--muted);
-            font-family: var(--font-sans);
-        }
-
-        .input-textarea textarea:focus {
-            outline: none;
-            background: var(--elevated);
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px var(--blue-wash);
-        }
-
-        .input-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            width: 210px;
-            flex-shrink: 0;
-        }
-
-        .task-selector select {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
-            border: 1px solid var(--line);
-            border-radius: var(--radius-sm);
-            font-family: var(--font-sans);
-            font-size: 13.5px;
-            font-weight: 500;
-            background: var(--surface);
-            color: var(--ink);
-            cursor: pointer;
-            transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
-        }
-
-        .task-selector select:focus {
-            outline: none;
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px var(--blue-wash);
-        }
-
-        .send-btn {
-            min-height: 46px;
-            padding: 10px 20px;
-            background: var(--blue);
-            color: #ffffff;
-            border: 1px solid var(--blue);
-            border-radius: var(--radius-sm);
-            font-family: var(--font-sans);
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 180ms var(--ease-out);
-        }
-
-        .send-btn:active {
-            transform: scale(0.97);
-        }
-
-        .send-btn:disabled {
-            background: var(--line-strong);
-            border-color: var(--line-strong);
-            color: var(--elevated);
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Preset Inputs */
-        .preset-inputs {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid var(--line-subtle);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px 10px;
-        }
-
-        .preset-inputs h4 {
-            font-family: var(--font-mono);
-            font-size: 11.5px;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--muted);
-            font-weight: 600;
-        }
-
-        .preset-buttons {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .preset-btn {
-            min-height: 44px;
-            padding: 8px 14px;
-            background: var(--surface);
-            color: var(--ink);
-            border: 1px solid var(--line);
-            border-radius: var(--radius-sm);
-            font-family: var(--font-sans);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
-        }
-
-        .preset-btn:active {
-            transform: scale(0.97);
-        }
-
-        /* Loading */
-        .loading {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 16px;
-            background: var(--elevated);
-            border-radius: var(--radius);
-            border: 1px solid var(--line);
-        }
-
-        .loading-spinner {
-            width: 24px;
-            height: 24px;
-            border: 2.5px solid var(--line);
-            border-top: 2.5px solid var(--blue);
-            border-radius: 50%;
-            animation: spin 0.9s linear infinite;
-            flex-shrink: 0;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .loading-text {
-            font-size: 13.5px;
-            color: var(--muted);
-        }
-
-        /* Status Bar */
-        .status-bar {
-            background: var(--surface);
-            padding: 11px 20px;
-            border-top: 1px solid var(--line);
-            font-size: 12.5px;
-            color: var(--muted);
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px 16px;
-        }
-
-        .status-left {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px 18px;
-        }
-
-        .heartbeat-status {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            font-weight: 500;
-            transition: color 180ms var(--ease-out);
-        }
-
-        .status-indicator {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 500;
-            color: var(--body);
-        }
-
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--celadon);
-            animation: pulse 2.2s infinite;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-            50% {
-                transform: scale(1.2);
-                opacity: 0.65;
-            }
-        }
-
-        .status-right {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--ink);
-        }
-
-        /* Typing Indicator */
-        .typing-indicator {
-            display: flex;
-            gap: 4px;
-            align-items: center;
-            margin-top: 4px;
-        }
-
-        .typing-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--muted);
-            animation: typing 1.4s infinite ease-in-out both;
-        }
-
-        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
-        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
-
-        @keyframes typing {
-            0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
-            40% { transform: scale(1); opacity: 1; }
-        }
-
-        /* ============================================
-           Planetary Return Footer
-           ============================================ */
-        .planetary-footer {
-            background: var(--surface);
-            border-top: 1px solid var(--line);
-            margin-top: auto;
-        }
-
-        .planetary-footer-inner {
-            max-width: var(--measure);
-            margin: 0 auto;
-            padding: 16px var(--gutter);
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px 24px;
-            font-size: 13.5px;
-            color: var(--muted);
-        }
-
-        .footer-identity {
-            display: inline-flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .footer-identity strong {
-            font-family: var(--font-display);
-            font-weight: 600;
-            font-size: 15px;
-            color: var(--ink);
-        }
-
-        .footer-links {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 4px 16px;
-        }
-
-        .footer-links a {
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-            padding: 0 4px;
-            color: var(--blue);
-            font-weight: 500;
-            text-decoration: none;
-            transition: color 180ms var(--ease-out), transform 140ms var(--ease-out);
-        }
-
-        .footer-links a:active {
-            transform: scale(0.97);
-        }
-
-        /* Hover interactions strictly behind fine-pointer media query */
-        @media (hover: hover) and (pointer: fine) {
-            .masthead-home:hover {
-                color: var(--blue);
-            }
-            .masthead-nav a:hover {
-                color: var(--blue);
-                background: var(--blue-wash);
-            }
-            .paper-variant-btn:hover {
-                border-color: var(--blue);
-                color: var(--ink);
-                background: var(--blue-wash);
-            }
-            .model-select:hover,
-            .task-selector select:hover {
-                border-color: var(--line-strong);
-            }
-            .flow-step:hover {
-                border-color: var(--line-strong);
-                transform: translateX(2px);
-            }
-            .metric-card:hover {
-                border-color: var(--line-strong);
-                background: var(--elevated);
-            }
-            .send-btn:hover:not(:disabled) {
-                background: var(--blue-deep);
-                border-color: var(--blue-deep);
-                box-shadow: var(--shadow-card);
-            }
-            .preset-btn:hover {
-                background: var(--blue-wash);
-                border-color: var(--blue);
-                color: var(--blue);
-            }
-            .footer-links a:hover {
-                color: var(--blue-deep);
-                text-decoration: underline;
-                text-underline-offset: 4px;
-            }
-        }
-
-        /* Reduced Motion */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-        }
-
-        /* Responsive Design */
-        @media (max-width: 1024px) {
-            main {
-                flex-direction: column;
-            }
-            .sidebar {
-                width: 100%;
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 768px) {
-            .sidebar {
-                grid-template-columns: 1fr;
-            }
-            .header-info {
-                width: 100%;
-            }
-            .model-select {
-                width: 100%;
-                min-width: 0;
-            }
-            .chat-messages {
-                padding: 16px;
-            }
-            .message {
-                max-width: 92%;
-            }
-            .chat-input-area {
-                padding: 16px;
-            }
-            .input-container {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .input-actions {
-                width: 100%;
-                flex-direction: row;
-                align-items: stretch;
-            }
-            .task-selector {
-                flex: 1;
-            }
-            .send-btn {
-                min-width: 120px;
-            }
-            .preset-buttons {
-                width: 100%;
-            }
-            .preset-btn {
-                flex: 1 1 auto;
-                text-align: center;
-            }
+        main { width: min(1130px, 100% - 2 * var(--gutter)); margin: 0 auto; padding-bottom: 3rem; }
+        [hidden] {display: none !important}
+        a {color:var(--blue);text-underline-offset:.28em}
+        .line, .choices, .links, #metrics {display:flex; align-items:center; flex-wrap:wrap; gap:.65rem}
+        .line, .links {justify-content:space-between}
+        .line {margin-bottom:.8rem}
+        .opening {padding:clamp(1.6rem,3.6vw,3rem) 0 1.5rem}
+        .eyebrow, .caption {font:500 .79rem/1.4 var(--font-mono);letter-spacing:.015em;color:var(--blue)}
+        .eyebrow {letter-spacing:.1em;text-transform:uppercase}
+        h1, h2, h3 {font:550 2.05rem/1.1 var(--font-display);letter-spacing:-.028em;text-wrap:balance;color:var(--ink)}
+        h1 {font-size:clamp(2.35rem,5vw,4.5rem);margin:.55rem 0 .72rem}
+        h1 em {font-weight:450;color:var(--blue)}
+        h3 {font-size:1.6rem;margin-bottom:.9rem}
+        .opening p {font:400 clamp(1.15rem,1.75vw,1.38rem)/1.42 var(--font-display);max-width:50em}
+        .paper, #receipt {padding:clamp(1rem,2.3vw,1.8rem);border:1px solid var(--line);border-radius:16px;background:var(--elevated)}
+        .paper {box-shadow:0 3px 0 var(--surface-2)}
+        .tag {color:var(--celadon);font-weight:550;font-size:.85rem;background:var(--celadon-wash);padding:.25rem .65rem;border-radius:6px}
+        main button, main select, textarea {font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--elevated);color:var(--ink);padding:.55rem .85rem;max-width:100%;min-height:44px}
+        main button, main select, summary {cursor:pointer}
+        main button {font-size:.9rem;font-weight:550}
+        main button:hover, main select:hover {border-color:var(--blue)}
+        main button[aria-pressed=true] {color:var(--blue);background:var(--blue-wash);border-color:var(--blue)}
+        main button.primary {background:var(--blue);border-color:var(--blue);color:var(--elevated);font-size:1rem}
+        main button.primary:hover {background:var(--blue-deep)}
+        main button:disabled {cursor:default;opacity:.58}
+        .exhibit {display:grid;grid-template-columns:1.06fr 1.06fr 1fr;align-items:center;gap:clamp(1rem,3vw,2.8rem);margin:1.4rem 0 .6rem}
+        .exhibit > *, .editor > *, .line > *, .row > * {min-width:0}
+        pre, textarea {font:400 .9rem/1.65 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;color:var(--ink);background:var(--sheet)}
+        pre {font-size:.84rem;padding:.85rem;border-radius:8px}
+        pre strong {color:var(--cinnabar)}
+        .line-code {margin:.8rem 0;line-height:1.85}
+        .hint, #heartbeat-status {line-height:1.55;font-size:.92rem;color:var(--muted)}
+        .row {position:relative;display:flex;align-items:center;gap:.8rem;padding:.72rem 0}
+        .row + .row {border-top:1px dashed var(--line)}
+        .row b {background:var(--blue-wash);color:var(--blue);border-radius:50%;display:grid;place-items:center;width:2.1rem;flex-shrink:0;aspect-ratio:1}
+        .row.unreadable b {color:var(--brass);background:var(--brass-wash)}
+        .row.dim b {color:var(--muted);background:var(--surface)}
+        .dim, small {color:var(--muted);font-size:.88rem}
+        .row strong, .row small {display:block}
+        .row::after {content:'';position:absolute;right:-10%;width:8%;border-top:2px solid var(--blue)}
+        .row.unreadable::after {border-top:2px dashed var(--brass)}
+        .row.dim::after {border-top:2px dotted var(--line)}
+        .gate {align-self:stretch;display:flex;justify-content:center;flex-direction:column;gap:.8rem;border-radius:.75rem;padding:1rem 1.25rem;background:var(--blue-wash)}
+        .counts {display:flex;gap:1rem}
+        .counts>div {flex:1;color:var(--muted);font-size:.88rem}
+        .counts strong {display:block;font:550 2.25rem/1 var(--font-display);color:var(--blue)}
+        .counts>div+div {border-left:1px solid var(--line-strong);padding-left:1rem}
+        .links {border-top:1px solid var(--line-subtle);margin-top:1.2rem;padding-top:.55rem;gap:0 1rem}
+        .links a, summary {font-weight:550; font-size:.93rem;min-height:44px;padding-block:.6rem}
+        summary {color:var(--blue)}
+        .links a {text-decoration:none}
+        .links a:hover,summary:hover {text-decoration:underline}
+        #review {padding:2.5rem 0 .5rem;scroll-margin-top:6rem}
+        #review>.hint {max-width:56rem}
+        .editor {display:grid;grid-template-columns:1.52fr 1fr;gap:1.5rem;margin-top:1.1rem}
+        .draft {display:flex;flex-direction:column}
+        textarea {flex:1;width:100%;min-height:15rem;background:var(--elevated);resize:vertical;margin-top:.75rem}
+        .send {display:flex;flex-direction:column;gap:.58rem}
+        .send select {width:100%}
+        .send label {font-weight:600}
+        #route {padding:.8rem 1rem;border-left:3px solid var(--blue);background:var(--blue-wash);color:var(--ink)}
+        details pre {background:var(--surface);max-height:18rem;overflow:auto}
+        .settings {margin-top:1rem}
+        .settings .line {justify-content:flex-start}
+        #status-message {overflow-wrap:anywhere}
+        #status-message[data-kind="error"] {color:var(--cinnabar)}
+        #receipt {margin-top:1.25rem;overflow-wrap:anywhere}
+        #metrics {gap:.6rem 1.6rem;margin:.75rem 0 1.1rem;color:var(--muted)}
+        #metrics b {color:var(--blue)}
+        #chat-messages p {white-space:pre-wrap;margin:.4rem 0}
+        #chat-messages article {margin:1rem 0;padding-left:1rem;border-left:3px solid var(--blue)}
+        #chat-messages details {margin-top:.8rem;border-top:1px solid var(--line)}
+        #review h3, #replay {scroll-margin-top:6rem}
+        @media (max-width:960px) {
+            .exhibit {grid-template-columns:1fr 1fr}
+            .row::after {display:none}
+            .gate {grid-column:1/-1;display:grid;grid-template-columns:1fr 1.4fr;align-items:center}
+            .gate .caption {grid-column:1/-1}
+            .ecosystem-masthead {position:static}
+        }
+        @media (max-width:720px) {
+            .exhibit, .editor, .gate {grid-template-columns:1fr}
+            .opening p {font-size:1.16rem}
+            h2 {font-size:1.72rem}
+            .line-code {font-size:.8rem}
+            .masthead-inner {display:block}
+            .masthead-nav {justify-content:flex-start;flex-wrap:wrap}
+            .masthead-nav a {min-height:44px}
+            .masthead-nav a[href*="universe"],.masthead-nav a[href*="github.com/"],.masthead-nav a[href$="github.io/"] {display:none}
+            .choices {gap:.4rem}
+            .choices button {padding:.45rem .6rem}
+            .send select,textarea {font-size:1rem}
+            .exhibit {margin-top:1.2rem}
+            .gate {padding:1rem}
+            .links {justify-content:flex-start}
+        }
+        @media(max-width:480px) {
+            .masthead-nav {gap:.5rem}
+            .masthead-nav a {font-size:.8rem}
+            .masthead-nav .paper-variant-btn {margin-left:auto;min-width:44px;min-height:44px;justify-content:center;padding:0}
+            .masthead-nav .paper-swatch-label {display:none}
+            .line-code strong {display:block}
+            #replay .choices {display:grid;grid-template-columns:repeat(3,1fr)}
+            #replay .choices button {line-height:1.25;font-size:.83rem;padding:.35rem .18rem;overflow-wrap:anywhere}
         }
     </style>
 </head>
@@ -1392,214 +419,124 @@
                     <span class="masthead-lab">DebateEngine Lab</span>
                 </div>
                 <nav class="masthead-nav" aria-label="Portfolio ecosystem navigation">
-                    <a href="https://1235357.github.io/projects/debate-engine.html">← Case Study</a>
+                    <a href="https://1235357.github.io/projects/debate-engine.html" target="_top">← Case study</a>
                     <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine.html" target="_blank" rel="noopener noreferrer">Engineering Notes ↗</a>
-                    <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
+                    <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">Project map ↗</a>
                     <a href="https://github.com/1235357/debate-engine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
                     <a href="https://1235357.github.io/" target="_top">Portfolio →</a>
                     <button type="button" class="paper-variant-btn" id="paper-variant-btn" aria-label="Switch paper ink between Sunlit Klein and Forest Ink" aria-pressed="false" title="Paper ink: Sunlit · Klein / Forest"><span class="paper-swatch-dot" aria-hidden="true"></span><span class="paper-swatch-label">Forest</span></button>
                 </nav>
             </div>
         </header>
-
-        <!-- Problem Framing & Lab Controls -->
-        <section class="lab-intro" aria-label="Lab overview and runtime controls">
-            <div class="lab-intro-inner">
-                <div class="lab-framing">
-                    <div class="lab-kicker">AI code review</div>
-                    <div class="lab-title-row">
-                        <h1 class="logo" tabindex="0">
-                            DebateEngine: <em class="brush-accent">multi-agent critique<svg class="brush-underline" viewBox="0 0 290 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 15Q131 -4 286 7 M46 16Q185 2 264 11"/></svg></em>
-                            <span class="version-badge" aria-label="Version v0.2" title="DebateEngine v0.2">v0.2</span>
-                        </h1>
+        <main>
+            <div class="opening">
+                <div class="eyebrow">DebateEngine · AI review</div>
+                <h1>Did the reviewers <em>agree?</em></h1>
+                <p>Three reviewers read the same code. Change one reply and see which suggestions reach the judge.</p>
+            </div>
+            <section class="paper" aria-labelledby="replay-title" id="replay">
+                <div class="line">
+                    <h2 id="replay-title">Follow one review</h2>
+                    <span class="tag">Illustration · runs locally</span>
+                </div>
+                <div class="choices" role="group" aria-label="What came back from the reviewers">
+                    <button type="button" data-case="0" aria-pressed="true">Two replies</button>
+                    <button type="button" data-case="1" aria-pressed="false">One unreadable</button>
+                    <button type="button" data-case="2" aria-pressed="false">Two timeouts</button>
+                </div>
+                <div class="exhibit">
+                    <div>
+                        <p class="caption">What does the function return?</p>
+                        <pre class="line-code">factorial(5)  → 120
+factorial(-1) → <strong>"Error: Negative number"</strong></pre>
+                        <p class="hint">The caller expects a number. What happens when it gets text instead?</p>
                     </div>
-                    <p class="lab-description">Choose <strong>Code Review Example</strong>. What happens when the input is negative? Select <strong>Run Debate</strong> to compare the reviewers’ answers with the code. The hosted API sends your text to model providers. Use public examples only.</p>
-                    <div class="role-legend" aria-label="Agent role color key">
-                        <span class="role-pill critic"><span class="role-pill-dot" aria-hidden="true"></span>Critiques</span>
-                        <span class="role-pill consensus"><span class="role-pill-dot" aria-hidden="true"></span>Consensus</span>
-                        <span class="role-pill judge"><span class="role-pill-dot" aria-hidden="true"></span>Judge / Quorum</span>
+                    <div class="traces">
+                        <div class="row" id="vote-a"><b>A</b><div><strong>Raise an exception.</strong><small>“Stop at the invalid input.”</small></div></div>
+                        <div class="row" id="vote-b"><b>B</b><div><strong id="vote-title"></strong><small id="vote-why"></small></div></div>
+                        <div class="row dim"><b>C</b><div><strong>Timed out</strong></div></div>
+                    </div>
+                    <div class="gate" aria-live="polite" aria-atomic="true">
+                        <p class="caption">At the judge’s desk</p>
+                        <div class="counts"><div><strong id="qualify"></strong> calls counted</div><div><strong id="parsed"></strong> readable</div></div>
+                        <p id="verdict"></p>
                     </div>
                 </div>
+                <div class="links">
+                    <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine-02-quorum-and-partial-review.html#applied-in-debateengine-quickcritiqueengine">Why two calls can count →</a>
+                    <a href="https://github.com/1235357/debate-engine/blob/31d0bfa6488a6f5467fec7497c94ac9672f08030/src/debate_engine/orchestration/base.py#L196-L213">See the rule ↗</a>
+                </div>
+            </section>
 
-                <div class="header-info">
-                    <div class="model-selector">
-                        <label class="control-micro-label" for="model-select">Model</label>
-                        <select id="model-select" class="model-select" aria-label="Select LLM model">
-                            <option value="z-ai/glm4.7">NVIDIA z-ai/glm4.7</option>
-                            <option value="minimaxai/minimax-m2.7">NVIDIA minimax-m2.7</option>
-                        </select>
+            <section id="review" aria-labelledby="live-title">
+                <div class="line">
+                    <h2 id="live-title">Try a live review</h2>
+                    <span class="caption">One round · hosted service</span>
+                </div>
+                <p class="hint" id="input-description">Use a public example. Run review sends the text below to the hosted reviewers. They read the code without running it.</p>
+                <div class="editor">
+                    <div class="draft">
+                        <div class="choices" role="group" aria-label="Load an example">
+                            <button type="button" class="preset-btn" data-preset="code">Python</button>
+                            <button type="button" class="preset-btn" data-preset="rag">Cited answer</button>
+                            <button type="button" class="preset-btn" data-preset="arch">System design</button>
+                        </div>
+                        <textarea id="input-content" rows="10" spellcheck="false" aria-label="Text to review" aria-describedby="input-description"></textarea>
                     </div>
-                    <div class="model-selector">
-                        <label class="control-micro-label" for="heartbeat-interval">Keep-Alive</label>
-                        <select id="heartbeat-interval" class="model-select" aria-label="Select heartbeat interval">
-                            <option value="300000" selected>5 minutes</option>
+                    <div class="send">
+                        <label for="task-type">What should they check?</label>
+                        <select id="task-type">
+                            <option value="CODE_REVIEW">Code review</option>
+                            <option value="RAG_VALIDATION">Answer against sources</option>
+                            <option value="ARCHITECTURE_DECISION">Architecture decision</option>
+                            <option value="AUTO">Let the service choose</option>
+                        </select>
+                        <div id="auto-model" hidden>
+                            <label for="model-select">Requested primary model</label>
+                            <select id="model-select">
+                                <option value="z-ai/glm4.7">NVIDIA z-ai/glm4.7</option>
+                                <option value="minimaxai/minimax-m2.7">NVIDIA minimax-m2.7</option>
+                            </select>
+                        </div>
+                        <div id="route" class="hint"></div>
+                        <details id="request"><summary>Preview the request</summary><pre id="payload"></pre></details>
+                        <button type="button" class="primary" id="submit-btn">Run review →</button>
+                        <div id="status-message" role="status" aria-live="polite"></div>
+                    </div>
+                </div>
+                <section id="receipt" aria-labelledby="report-title" hidden>
+                    <h3 id="report-title" tabindex="-1"></h3>
+                    <div id="metrics">
+                        <span>Comments <b id="metric-agents"></b></span>
+                        <span>Time <b id="metric-time"></b></span>
+                        <span>Reported cost <b id="metric-cost"></b></span>
+                        <span>Model confidence <b id="metric-confidence"></b></span>
+                    </div>
+                    <div id="chat-messages"></div>
+                </section>
+                <details class="settings">
+                    <summary>Service connection</summary>
+                    <div class="line">
+                        <button type="button" id="check-connection">Check connection</button>
+                        <label for="heartbeat-interval">Repeat check</label>
+                        <select id="heartbeat-interval">
+                            <option value="0">Off</option>
+                            <option value="300000">5 minutes</option>
                             <option value="600000">10 minutes</option>
                             <option value="720000">12 minutes</option>
                             <option value="900000">15 minutes</option>
                         </select>
                     </div>
-                    <div class="header-badges">
-                        <div class="model-badge">Real-time API</div>
-                        <div class="model-badge">One round</div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <main>
-            <aside class="sidebar">
-                <div class="sidebar-section">
-                    <h3>Multi-Agent Flow</h3>
-                    <div class="flow-diagram">
-                        <div class="flow-step" id="flow-step-1" data-role="input">
-                            <div class="flow-step-icon">1</div>
-                            <div class="flow-step-content">
-                                <h4>Input Analysis</h4>
-                                <p>User submits code, RAG output, or proposal for review</p>
-                            </div>
-                        </div>
-                        <div class="flow-step" id="flow-step-2" data-role="critic">
-                            <div class="flow-step-icon">2</div>
-                            <div class="flow-step-content">
-                                <h4>Critique Agents</h4>
-                                <p>Three roles examine the same input</p>
-                            </div>
-                        </div>
-                        <div class="flow-step" id="flow-step-3" data-role="con">
-                            <div class="flow-step-icon">3</div>
-                            <div class="flow-step-content">
-                                <h4>Devil's Advocate</h4>
-                                <p>One of the three roles challenges assumptions</p>
-                            </div>
-                        </div>
-                        <div class="flow-step" id="flow-step-4" data-role="judge">
-                            <div class="flow-step-icon">4</div>
-                            <div class="flow-step-content">
-                                <h4>Judge</h4>
-                                <p>Summarizes role-labeled findings after the quorum check</p>
-                            </div>
-                        </div>
-                        <div class="flow-step" id="flow-step-5" data-role="consensus">
-                            <div class="flow-step-icon">5</div>
-                            <div class="flow-step-content">
-                                <h4>Consensus</h4>
-                                <p>Inspect the conclusion and proposed fixes</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="sidebar-section">
-                    <h3>System Metrics</h3>
-                    <div class="metrics">
-                        <div class="metric-card">
-                            <div class="metric-header">
-                                <span class="metric-name">Response Time</span>
-                                <span class="metric-value" id="metric-time">0<span class="metric-unit">ms</span></span>
-                            </div>
-                        </div>
-                        <div class="metric-card">
-                            <div class="metric-header">
-                                <span class="metric-name">Reported cost (USD)</span>
-                                <span class="metric-value" id="metric-cost">0</span>
-                            </div>
-                        </div>
-                        <div class="metric-card">
-                            <div class="metric-header">
-                                <span class="metric-name">Confidence</span>
-                                <span class="metric-value" id="metric-confidence">0<span class="metric-unit">%</span></span>
-                            </div>
-                        </div>
-                        <div class="metric-card">
-                            <div class="metric-header">
-                                <span class="metric-name">Critiques returned</span>
-                                <span class="metric-value" id="metric-agents">0</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-
-            <div class="chat-container">
-                <div class="chat-messages" id="chat-messages" aria-label="Chat messages" role="log">
-                    <div class="message agent-message consensus" role="region" aria-label="System message">
-                        <div class="message-content">
-                            <div class="message-header">
-                                <div class="message-role">
-                                    DebateEngine · Ready
-                                </div>
-                                <div class="message-meta">00:00:00</div>
-                            </div>
-                            <div class="message-body">
-                                <p>Welcome to DebateEngine, a structured multi-agent review system. Enter your code, RAG output, or architecture proposal below, or select a preset, to inspect how critique agents, a devil's advocate, and a judge assess the same example.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="chat-input-area">
-                    <div class="input-container">
-                        <div class="input-textarea">
-                            <textarea id="input-content" placeholder="Enter your code, RAG answer, or architecture proposal here..." aria-label="Input content" aria-describedby="input-description"></textarea>
-                            <div id="input-description" class="sr-only">Enter your code, proposal, or text for analysis</div>
-                        </div>
-                        <div class="input-actions">
-                            <div class="task-selector">
-                                <select id="task-type" aria-label="Task type">
-                                    <option value="CODE_REVIEW">Code Review</option>
-                                    <option value="RAG_VALIDATION">RAG Validation</option>
-                                    <option value="ARCHITECTURE_DECISION">Architecture Decision</option>
-                                </select>
-                            </div>
-                            <button class="send-btn" id="submit-btn" aria-label="Send for analysis" type="button">
-                                Run Debate →
-                            </button>
-                        </div>
-                    </div>
-                    <div class="preset-inputs">
-                        <h4>Presets:</h4>
-                        <div class="preset-buttons">
-                            <button class="preset-btn" data-preset="code" aria-label="Load Code Review example" type="button">Code Review Example</button>
-                            <button class="preset-btn" data-preset="rag" aria-label="Load RAG Validation example" type="button">RAG Validation Example</button>
-                            <button class="preset-btn" data-preset="arch" aria-label="Load Architecture Decision example" type="button">Architecture Decision Example</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="status-bar" role="status" aria-label="System status">
-                    <div class="status-left">
-                        <div class="status-indicator">
-                            <div class="status-dot" role="img" aria-label="System active"></div>
-                            <span>Real-time multi-agent analysis</span>
-                        </div>
-                        <span id="current-model">Requested NVIDIA z-ai/glm4.7 API</span>
-                        <span id="heartbeat-status" class="heartbeat-status">Heartbeat: Starting...</span>
-                    </div>
-                    <div class="status-right">
-                        <span id="status-message" aria-live="polite">Ready</span>
-                    </div>
-                </div>
-            </div>
+                    <p id="heartbeat-status" aria-live="polite">No check yet.</p>
+                </details>
+            </section>
+            <footer class="links">
+                <a href="https://1235357.github.io/projects/debate-engine.html" target="_top">← Back to the case</a>
+                <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine.html#which-review-ran" target="_top">How a task got lost →</a>
+                <a href="https://1235357.github.io/" target="_top">Portfolio ↗</a>
+            </footer>
         </main>
-
-        <!-- Planetary Return Footer -->
-        <footer class="planetary-footer">
-            <div class="planetary-footer-inner">
-                <div class="footer-identity">
-                    <strong>Zhentong (Tony) Ye</strong>
-                    <span>· DebateEngine Lab · Portfolio Ecosystem</span>
-                </div>
-                <div class="footer-links">
-                    <a href="https://1235357.github.io/" target="_top">← Portfolio</a>
-                    <a href="https://1235357.github.io/projects/debate-engine.html">Case Study</a>
-                    <a href="https://1235357.github.io/agent-delivery-handbook/notes/blog-debate-engine.html" target="_blank" rel="noopener noreferrer">Engineering Notes ↗</a>
-                    <a href="https://1235357.github.io/#universe" target="_blank" rel="noopener noreferrer">3D Universe ↗</a>
-                    <a href="https://github.com/1235357/debate-engine" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-                </div>
-            </div>
-        </footer>
     </div>
-
     <script>
         (function() {
             const KEY = 'sunlit-paper-variant';
@@ -1633,488 +570,34 @@
                 if (ev.key === KEY) applyPaper(ev.newValue === 'forest' ? 'forest' : 'klein');
             });
         })();
-        document.addEventListener('DOMContentLoaded', function() {
-            const chatMessages = document.getElementById('chat-messages');
-            const inputContent = document.getElementById('input-content');
-            const submitBtn = document.getElementById('submit-btn');
-            const taskType = document.getElementById('task-type');
-            const modelSelect = document.getElementById('model-select');
-            const statusMessage = document.getElementById('status-message');
-            const metricTime = document.getElementById('metric-time');
-            const metricCost = document.getElementById('metric-cost');
-            const metricConfidence = document.getElementById('metric-confidence');
-            const metricAgents = document.getElementById('metric-agents');
+/* A local illustration is always available. Only the live button sends sample text. */
+(() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const endpoint = 'https://debate-engine-api.onrender.com';
+    const cases = [
+        ['Return a blank value.', '“Let the caller decide.”', 'Two calls qualify. The reviewers disagree about what the function should do. The judge sees both proposals.'],
+        ['Unreadable reply', 'The call returned text the parser could not read.', 'Both calls count toward the minimum of two. B’s reply has no usable fallback here, so only A’s proposal reaches the judge.'],
+        ['Timed out', 'No reply arrived.', 'One call counts. The judge needs two. A’s comment can still come back as a partial review.']
+    ];
+    const options = Array.from(document.querySelectorAll('[data-case]'));
+    function illustrate(i) {
+        options.forEach((b,n) => b.setAttribute('aria-pressed', String(n === i)));
+        $('vote-b').className = ['row','row unreadable','row dim'][i];
+        $('vote-title').textContent = cases[i][0];
+        $('vote-why').textContent = cases[i][1];
+        $('qualify').textContent = i === 2 ? '1 / 3' : '2 / 3';
+        $('parsed').textContent = i === 0 ? '2' : '1';
+        $('verdict').textContent = cases[i][2];
+    }
+    options.forEach((b,i) => b.onclick = () => illustrate(i));
+    illustrate(0);
 
-            let currentStep = 0;
-            const flowSteps = [
-                document.getElementById('flow-step-1'),
-                document.getElementById('flow-step-2'),
-                document.getElementById('flow-step-3'),
-                document.getElementById('flow-step-4'),
-                document.getElementById('flow-step-5')
-            ];
-
-            // API endpoint - connected to Render deployment
-            const API_URL = 'https://debate-engine-api.onrender.com';
-
-            // Uncomment this for local testing
-            // const API_URL = 'http://localhost:8000';
-
-            submitBtn.addEventListener('click', async function() {
-                const content = inputContent.value.trim();
-                if (!content) return;
-
-                // Add user message
-                addMessage('user', content);
-                inputContent.value = '';
-                submitBtn.disabled = true;
-
-                // Update status
-                updateStatus('Analyzing input...');
-                updateFlowStep(0);
-
-                try {
-                    // Create a message container for the response
-                    const messageId = 'streaming-' + Date.now();
-                    const messageDiv = document.createElement('div');
-                    messageDiv.className = 'message agent-message judge';
-                    messageDiv.id = messageId;
-
-                    const now = new Date();
-                    const timeString = now.toLocaleTimeString();
-
-                    messageDiv.innerHTML = `
-                        <div class="message-content">
-                            <div class="message-header">
-                                <div class="message-role">
-                                    Judge · Quorum
-                                </div>
-                                <div class="message-meta">${timeString}</div>
-                            </div>
-                            <div class="message-body">
-                                <p>Analyzing with multiple agents...</p>
-                            </div>
-                            <div class="message-thought">
-                                <p>Starting multi-agent analysis process...</p>
-                            </div>
-                        </div>
-                    `;
-
-                    chatMessages.appendChild(messageDiv);
-                    chatMessages.scrollTop = chatMessages.scrollHeight;
-
-                    // Update flow steps
-                    updateFlowStep(1);
-                    updateStatus('Running critique agents...');
-
-                    // Make API call to get full multi-agent response
-                    const selectedModel = modelSelect.value;
-                    const response = await fetch(`${API_URL}/api/chat`, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        body: JSON.stringify({
-                            messages: [
-                                {"role": "user", "content": content}
-                            ],
-                            model: selectedModel
-                        })
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(`API error: ${response.status}`);
-                    }
-
-                    const data = await response.json();
-
-                    // Show all agent critiques with transparency
-                    data.critiques_summary.forEach((critique, index) => {
-                        const role = critique.is_devil_advocate ? 'devil-advocate' : 'critic';
-                        const roleName = critique.is_devil_advocate ? "Devil's Advocate" : critique.role_id;
-
-                        // Enhanced AI reasoning visualization
-                        const reasoningContent = `
-                            <div>
-                                <h4 style="margin-bottom: 6px; color: var(--cinnabar);">${roleName} Analysis</h4>
-                                <div class="critique-card">
-                                    <div><strong>Target Area:</strong> ${critique.target_area}</div>
-                                    <div><strong>Severity:</strong> ${critique.severity}</div>
-                                    <div><strong>Defect Type:</strong> ${critique.defect_type}</div>
-                                    <div><strong>Evidence:</strong> ${critique.evidence}</div>
-                                    <div><strong>Suggested Fix:</strong> ${critique.suggested_fix}</div>
-                                    <div><strong>Confidence:</strong> ${(critique.confidence * 100).toFixed(0)}%</div>
-                                </div>
-                            </div>
-                        `;
-
-                        addMessage('agent', reasoningContent, role, `Analyzing from ${roleName} perspective...`);
-                    });
-
-                    // Update flow step to consensus
-                    updateFlowStep(4);
-                    updateStatus('Generating final consensus...');
-
-                    // Update the judge message with final conclusion
-                    messageDiv.innerHTML = `
-                        <div class="message-content">
-                            <div class="message-header">
-                                <div class="message-role">
-                                    Review result
-                                </div>
-                                <div class="message-meta">${timeString}</div>
-                            </div>
-                            <div class="message-body">
-                                <div class="consensus-verdict">
-                                    <h4>${data.partial_return ? 'Partial review' : 'Review summary'}</h4>
-                                    <p>${data.final_conclusion}</p>
-                                </div>
-                            </div>
-                            <div class="message-thought">
-                                <h5>Quorum & Consensus Metadata</h5>
-                                <div class="quorum-grid">
-                                    <div class="quorum-stat">
-                                        <span class="quorum-stat-label">Confidence</span>
-                                        <div class="quorum-stat-val accent">${(data.consensus_confidence * 100).toFixed(0)}%</div>
-                                    </div>
-                                    <div class="quorum-stat">
-                                        <span class="quorum-stat-label">Task Type</span>
-                                        <div class="quorum-stat-val">${data.debate_metadata.task_type}</div>
-                                    </div>
-                                    <div class="quorum-stat">
-                                        <span class="quorum-stat-label">Rounds Completed</span>
-                                        <div class="quorum-stat-val">${data.debate_metadata.rounds_completed}</div>
-                                    </div>
-                                    <div class="quorum-stat">
-                                        <span class="quorum-stat-label">Total Latency</span>
-                                        <div class="quorum-stat-val">${data.debate_metadata.total_latency_ms}ms</div>
-                                    </div>
-                                </div>
-                                <h5>Models Used</h5>
-                                <div class="quorum-stat" style="margin-bottom: 10px;">
-                                    ${data.debate_metadata.models_used.join(', ')}
-                                </div>
-                                <h5>Termination Reason</h5>
-                                <div class="quorum-stat">
-                                    ${data.debate_metadata.termination_reason}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-
-                    // Update metrics
-                    updateMetrics(
-                        data.debate_metadata.total_latency_ms,
-                        Number.isFinite(data.debate_metadata.total_cost_usd) ? data.debate_metadata.total_cost_usd.toFixed(5) : 'N/A',
-                        (data.consensus_confidence * 100).toFixed(0),
-                        data.critiques_summary.length
-                    );
-
-                    submitBtn.disabled = false;
-                    updateStatus('Ready');
-                } catch (error) {
-                    let errorMessage = error.message;
-                    if (!API_URL) {
-                        errorMessage = 'API URL is not configured. Please check the deployment guide.';
-                    } else if (error.message.includes('Failed to fetch')) {
-                        errorMessage = 'Cannot connect to API server. Please check if the service is running and the URL is correct.';
-                    } else if (error.message.includes('503')) {
-                        errorMessage = 'API service is temporarily unavailable. Please try again in a few minutes.';
-                    } else if (error.message.includes('500')) {
-                        errorMessage = 'Internal server error. The API may be experiencing issues. Please try again later.';
-                    } else if (error.message.includes('429')) {
-                        errorMessage = 'Rate limit exceeded. Please wait a moment and try again.';
-                    } else if (error.message.includes('401')) {
-                        errorMessage = 'Authentication failed. Please check your API key configuration.';
-                    }
-
-                    addMessage('agent', `Error: ${errorMessage}`, 'judge');
-                    submitBtn.disabled = false;
-                    updateStatus('Error');
-                }
-            });
-
-            function addMessage(type, content, role = '', thought = '') {
-                const messageDiv = document.createElement('div');
-                let messageClass = `message ${type}-message`;
-                if (role) {
-                    messageClass += ` ${role}`;
-                }
-                messageDiv.className = messageClass;
-                messageDiv.role = 'region';
-                messageDiv.setAttribute('aria-label', type === 'user' ? 'User message' : `${role ? role : 'Agent'} message`);
-
-                const now = new Date();
-                const timeString = now.toLocaleTimeString();
-
-                let messageHTML = '';
-                if (type === 'user') {
-                    messageHTML = `
-                        <div class="message-content">
-                            <div class="message-header">
-                                <div class="message-role">
-                                    You
-                                </div>
-                                <div class="message-meta">${timeString}</div>
-                            </div>
-                            <div class="message-body">
-                                <p>${content}</p>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    const roleNames = {
-                        'critic': 'Critique Agent',
-                        'devil-advocate': "Devil's Advocate",
-                        'judge': 'Judge',
-                        'consensus': 'Consensus'
-                    };
-
-                    messageHTML = `
-                        <div class="message-content">
-                            <div class="message-header">
-                                <div class="message-role">
-                                    ${roleNames[role] || 'Agent'}
-                                </div>
-                                <div class="message-meta">${timeString}</div>
-                            </div>
-                            <div class="message-body">
-                                ${content}
-                            </div>
-                    `;
-
-                    if (thought) {
-                        messageHTML += `<div class="message-thought">${thought}</div>`;
-                    }
-
-                    messageHTML += `</div>`;
-                }
-
-                messageDiv.innerHTML = messageHTML;
-                chatMessages.appendChild(messageDiv);
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-            }
-
-            function addLoading() {
-                const loadingDiv = document.createElement('div');
-                loadingDiv.className = 'loading';
-                loadingDiv.id = 'loading-' + Date.now();
-                loadingDiv.role = 'status';
-                loadingDiv.setAttribute('aria-label', 'Loading');
-                loadingDiv.innerHTML = `
-                    <div class="loading-spinner" aria-hidden="true"></div>
-                    <div class="loading-text">
-                        <div>Analyzing with multiple agents...</div>
-                        <div class="typing-indicator" aria-hidden="true">
-                            <div class="typing-dot"></div>
-                            <div class="typing-dot"></div>
-                            <div class="typing-dot"></div>
-                        </div>
-                    </div>
-                `;
-                chatMessages.appendChild(loadingDiv);
-                chatMessages.scrollTop = chatMessages.scrollHeight;
-                return loadingDiv.id;
-            }
-
-            function removeLoading(id) {
-                const loadingDiv = document.getElementById(id);
-                if (loadingDiv) {
-                    loadingDiv.remove();
-                }
-            }
-
-            function updateStatus(message) {
-                statusMessage.textContent = message;
-            }
-
-            function updateFlowStep(stepIndex) {
-                // Reset all steps
-                flowSteps.forEach((step, index) => {
-                    if (index === stepIndex) {
-                        step.classList.add('active');
-                    } else {
-                        step.classList.remove('active');
-                    }
-                });
-                currentStep = stepIndex;
-            }
-
-            function updateMetrics(time, cost, confidence, agents) {
-                metricTime.innerHTML = time + '<span class="metric-unit">ms</span>';
-                metricCost.textContent = cost;
-                metricConfidence.innerHTML = confidence + '<span class="metric-unit">%</span>';
-                metricAgents.textContent = agents;
-            }
-
-            function delay(ms) {
-                return new Promise(resolve => setTimeout(resolve, ms));
-            }
-
-            // Test API connection on load
-            async function testApiConnection() {
-                try {
-                    if (!API_URL) {
-                        updateStatus('API URL Not Configured');
-                        return;
-                    }
-
-                    const response = await fetch(`${API_URL}/health`);
-                    if (response.ok) {
-                        const data = await response.json();
-                        updateStatus('API Connected');
-                        if (data.api_keys) {
-                            console.log('API keys available:', data.api_keys.total_keys);
-                        }
-                    } else {
-                        updateStatus('API Connection Failed');
-                    }
-                } catch (error) {
-                    updateStatus('API Connection Failed');
-                    console.log('API connection error:', error);
-                }
-            }
-
-            // Initialize with default metrics
-            updateMetrics(0, 0, 0, 0);
-
-            // Update current model display
-            function updateCurrentModel() {
-                const selectedModel = modelSelect.value;
-                const modelDisplay = selectedModel.replace(/.*\//, '');
-                document.getElementById('current-model').textContent = `Requested NVIDIA ${modelDisplay} API`;
-            }
-
-            // Add model change listener
-            modelSelect.addEventListener('change', updateCurrentModel);
-
-            // Initialize model display
-            updateCurrentModel();
-
-            // Test API connection
-            testApiConnection();
-
-            // Heartbeat mechanism to keep Render instance alive
-            let heartbeatInterval;
-            const DEFAULT_HEARTBEAT_INTERVAL = 5 * 60 * 1000; // 5 minutes
-            const HEARTBEAT_STORAGE_KEY = 'debate_engine_heartbeat_interval';
-
-            function loadHeartbeatInterval() {
-                try {
-                    const savedInterval = localStorage.getItem(HEARTBEAT_STORAGE_KEY);
-                    if (savedInterval) {
-                        return parseInt(savedInterval);
-                    }
-                } catch (error) {
-                    console.error('Error loading heartbeat interval:', error);
-                }
-                return DEFAULT_HEARTBEAT_INTERVAL;
-            }
-
-            function saveHeartbeatInterval(interval) {
-                try {
-                    localStorage.setItem(HEARTBEAT_STORAGE_KEY, interval.toString());
-                } catch (error) {
-                    console.error('Error saving heartbeat interval:', error);
-                }
-            }
-
-            function startHeartbeat(interval = DEFAULT_HEARTBEAT_INTERVAL) {
-                // Clear existing interval if any
-                if (heartbeatInterval) {
-                    clearInterval(heartbeatInterval);
-                }
-
-                // Start new interval
-                heartbeatInterval = setInterval(async () => {
-                    // Check network status
-                    if (!navigator.onLine) {
-                        console.warn('Network offline, skipping heartbeat');
-                        updateHeartbeatStatus(false);
-                        return;
-                    }
-
-                    try {
-                        if (API_URL) {
-                            const response = await fetch(`${API_URL}/health`, {
-                                timeout: 10000, // 10 seconds timeout
-                                cache: 'no-cache'
-                            });
-                            if (response.ok) {
-                                const data = await response.json();
-                                console.log('Heartbeat successful:', data);
-                                updateHeartbeatStatus(true);
-                            } else {
-                                console.warn('Heartbeat failed:', response.status);
-                                updateHeartbeatStatus(false);
-                            }
-                        }
-                    } catch (error) {
-                        console.error('Heartbeat error:', error);
-                        updateHeartbeatStatus(false);
-                    }
-                }, interval);
-
-                console.log(`Heartbeat started with interval: ${interval}ms`);
-            }
-
-            // Add network status listener
-            window.addEventListener('online', function() {
-                console.log('Network online, resuming heartbeat');
-                const currentInterval = loadHeartbeatInterval();
-                startHeartbeat(currentInterval);
-            });
-
-            window.addEventListener('offline', function() {
-                console.log('Network offline, pausing heartbeat');
-                stopHeartbeat();
-            });
-
-            function stopHeartbeat() {
-                if (heartbeatInterval) {
-                    clearInterval(heartbeatInterval);
-                    heartbeatInterval = null;
-                    console.log('Heartbeat stopped');
-                }
-            }
-
-            function updateHeartbeatStatus(success) {
-                const heartbeatStatus = document.getElementById('heartbeat-status');
-                if (heartbeatStatus) {
-                    if (success) {
-                        heartbeatStatus.textContent = `Heartbeat: Active (${new Date().toLocaleTimeString()})`;
-                        heartbeatStatus.style.color = 'var(--celadon)';
-                    } else {
-                        heartbeatStatus.textContent = `Heartbeat: Failed (${new Date().toLocaleTimeString()})`;
-                        heartbeatStatus.style.color = 'var(--cinnabar)';
-                    }
-                }
-            }
-
-            // Initialize heartbeat interval selector
-            const heartbeatIntervalSelect = document.getElementById('heartbeat-interval');
-            if (heartbeatIntervalSelect) {
-                // Load saved interval
-                const savedInterval = loadHeartbeatInterval();
-                heartbeatIntervalSelect.value = savedInterval.toString();
-
-                // Add change event listener
-                heartbeatIntervalSelect.addEventListener('change', function() {
-                    const newInterval = parseInt(this.value);
-                    saveHeartbeatInterval(newInterval);
-                    startHeartbeat(newInterval);
-                    console.log(`Heartbeat interval changed to: ${newInterval}ms`);
-                });
-            }
-
-            // Start heartbeat when page loads
-            const initialInterval = loadHeartbeatInterval();
-            startHeartbeat(initialInterval);
-
-            // Preset inputs functionality
-            const presetButtons = document.querySelectorAll('.preset-btn');
-
-            const presets = {
+    const fields = [$('input-content'), $('task-type'), $('model-select')];
+    const [input, task, model] = fields;
+    const send = $('submit-btn'), status = $('status-message');
+    const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
+    const presets = {
                 code: `def calculate_factorial(n):
     """Calculate factorial of a number"""
     if n < 0:
@@ -2158,23 +641,178 @@ Concerns:
 - Potential network latency between services
 - Data consistency across services`
             };
-
-            presetButtons.forEach(button => {
-                button.addEventListener('click', function() {
-                    const presetType = this.getAttribute('data-preset');
-                    inputContent.value = presets[presetType];
-
-                    // Update task type based on preset
-                    if (presetType === 'code') {
-                        taskType.value = 'CODE_REVIEW';
-                    } else if (presetType === 'rag') {
-                        taskType.value = 'RAG_VALIDATION';
-                    } else if (presetType === 'arch') {
-                        taskType.value = 'ARCHITECTURE_DECISION';
-                    }
-                });
-            });
+    const kinds = {code:'CODE_REVIEW', rag:'RAG_VALIDATION', arch:'ARCHITECTURE_DECISION'};
+    const metrics = ['agents','time','cost','confidence'].map(k => $('metric-' + k));
+    let pending = false;
+    function draft() {
+        if (task.value === 'AUTO') {
+            return {path:'/api/chat', body:{messages:[{role:'user', content:input.value}], model:model.value}};
+        }
+        return {path:'/api/quick-critique', body:{content:input.value, task_type:task.value}};
+    }
+    function note(message, kind = '') {
+        status.dataset.kind = kind;
+        status.textContent = message;
+    }
+    function clearReport() {
+        $('receipt').hidden = true;
+        $('report-title').textContent = '';
+        $('chat-messages').replaceChildren();
+        metrics.forEach(m => m.textContent = '');
+    }
+    function refresh() {
+        if (pending) return;
+        clearReport();
+        note('');
+        const req = draft();
+        send.disabled = !input.value.trim();
+        $('auto-model').hidden = task.value !== 'AUTO';
+        $('route').textContent = task.value === 'AUTO'
+            ? 'The service infers the task from your text. Check its choice in the result.'
+            : 'This request includes your choice of ' + task.options[task.selectedIndex].text.toLowerCase() + '.';
+        $('payload').textContent = 'POST ' + req.path + '\n' + JSON.stringify(req.body, null, 2);
+        presetButtons.forEach(b => {
+            const id = b.dataset.preset;
+            b.setAttribute('aria-pressed', String(input.value === presets[id] && task.value === kinds[id]));
         });
+    }
+    function loadPreset(name) {
+        if (pending) return;
+        input.value = presets[name];
+        task.value = kinds[name];
+        refresh();
+    }
+    presetButtons.forEach(b => b.onclick = () => loadPreset(b.dataset.preset));
+    task.onchange = model.onchange = input.oninput = refresh;
+    loadPreset('code');
+
+    function el(tag, text) {
+        const node = document.createElement(tag);
+        node.textContent = text;
+        return node;
+    }
+    const probability = x => Number.isFinite(x) && x >= 0 && x <= 1;
+    const text = x => typeof x === 'string' && x.trim().length > 0;
+    function validate(d, request) {
+        const m = d?.debate_metadata, cs = d?.critiques_summary;
+        if (!m || ![...Object.values(kinds), 'GENERAL_CRITIQUE'].includes(m.task_type) || !text(m.termination_reason)
+            || !Array.isArray(m.models_used) || !m.models_used.every(text)
+            || typeof m.quorum_achieved !== 'boolean'
+            || !Number.isInteger(m.rounds_completed) || m.rounds_completed < 0
+            || !Number.isFinite(m.total_latency_ms) || m.total_latency_ms < 0
+            || (m.total_cost_usd != null && !(Number.isFinite(m.total_cost_usd) && m.total_cost_usd >= 0))
+            || !text(d.final_conclusion) || !probability(d.consensus_confidence)
+            || typeof d.partial_return !== 'boolean' || !Array.isArray(cs)
+            || cs.some(c => !c || (c.role_id != null && !text(c.role_id)) || !probability(c.confidence)
+                || ![c.target_area,c.severity,c.defect_type,c.evidence,c.suggested_fix].every(v => typeof v === 'string'))) {
+            throw new Error('invalid');
+        }
+        if (request.body.task_type && request.body.task_type !== m.task_type) throw new Error('mismatch');
+    }
+    function render(d, request) {
+        validate(d, request);
+        const m = d.debate_metadata, cs = d.critiques_summary, fragment = document.createDocumentFragment();
+        const complete = !d.partial_return && m.termination_reason === 'COMPLETED' && m.quorum_achieved && cs.length;
+        const heading = complete ? 'Review summary' : cs.length ? 'Partial review' : 'No readable comments';
+        const pct = x => Math.round(100 * x) + '%';
+        fragment.append(el('p', 'Task returned · ' + m.task_type + '   /   Quorum flag · ' + (m.quorum_achieved ? 'Yes' : 'No')));
+        if (m.termination_reason === 'JUDGE_FAILED') {
+            fragment.append(el('p', 'The judge failed after the calls qualified. A partial result can reset the quorum flag.'));
+        }
+        fragment.append(el('p', d.final_conclusion));
+        for (const c of cs) {
+            const section = document.createElement('article');
+            section.append(el('strong', (c.role_id || 'Reviewer') + (c.is_devil_advocate ? ' · Devil’s advocate' : '')),
+                el('p', [c.severity, c.defect_type, c.target_area].join(' · ')),
+                el('p', c.evidence), el('p','Suggested fix · ' + c.suggested_fix),
+                el('small','Reviewer confidence · '+pct(c.confidence)));
+            fragment.append(section);
+        }
+        const trace = document.createElement('details');
+        trace.append(el('summary','What the service returned'),
+            el('p','Stop reason · '+m.termination_reason+'   /   Rounds · '+m.rounds_completed),
+            el('p','Models reported · '+(m.models_used.join(', ') || 'None listed')),
+            el('p','Confidence is a model estimate. Check each comment against the original text.'),
+            el('pre',JSON.stringify(d,null,2)));
+        fragment.append(trace);
+        $('chat-messages').replaceChildren(fragment);
+        $('report-title').textContent = heading;
+        const values = [cs.length, m.total_latency_ms + ' ms', m.total_cost_usd == null ? 'Unavailable' : '$' + m.total_cost_usd.toFixed(5),
+            complete ? pct(d.consensus_confidence) : '—'];
+        metrics.forEach((node,n) => node.textContent = values[n]);
+        $('receipt').hidden = false;
+        note(complete ? 'Review received.' : 'Check the returned comments and the stop reason.');
+        $('report-title').focus();
+    }
+    const failure = {
+        invalid:'The reply was incomplete. No result is shown.',
+        mismatch:'The service reviewed a different task. Your selection is still here.',
+        timeout:'The request timed out. Your text is still here.',
+        429:'The service is busy. Try again later.',
+        503:'The review service is unavailable. The illustration above still works.'
+    };
+    send.onclick = async () => {
+        if (pending || !input.value.trim()) return;
+        const request = draft();
+        pending = true;
+        clearReport();
+        [send, ...fields, ...presetButtons].forEach(b => b.disabled = true);
+        note('Waiting for the review…');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 90000);
+        try {
+            const response = await fetch(endpoint + request.path, {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(request.body), signal:controller.signal
+            });
+            if (!response.ok) throw new Error(String(response.status));
+            const result = await response.json();
+            render(result, request);
+        } catch (err) {
+            clearReport();
+            const key = controller.signal.aborted ? 'timeout' : err instanceof SyntaxError ? 'invalid' : err.message;
+            const fallback = /^\d{3}$/.test(key) ? 'The service returned HTTP '+key+'. Your text is still here.'
+                : 'No review arrived. Your text is still here. You can try the local illustration above.';
+            note(Object.hasOwn(failure,key) ? failure[key] : fallback, 'error');
+        } finally {
+            clearTimeout(timer);
+            [send, ...fields, ...presetButtons].forEach(b => b.disabled = false);
+            pending = false;
+        }
+    };
+
+    // The connection indicator never changes the outcome of a review.
+    const check = $('check-connection'), health = $('heartbeat-status');
+    async function checkService() {
+        if (check.disabled) return;
+        check.disabled = true;
+        health.textContent = 'Checking…';
+        const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 15000);
+        try {
+            const res = await fetch(endpoint + '/health', {signal:ctrl.signal});
+            if (!res.ok) throw new Error();
+            const state = await res.json();
+            health.textContent = state.engine_available === false
+                ? 'Service online. Review engine unavailable.'
+                : 'Service reachable. A model call has not been tested by this check.';
+        } catch {
+            health.textContent = 'Could not reach the status page.';
+        } finally {
+            clearTimeout(timer);
+            check.disabled = false;
+        }
+    }
+    check.onclick = checkService;
+    let heartbeat;
+    $('heartbeat-interval').onchange = () => {
+        clearInterval(heartbeat);
+        const ms = Number($('heartbeat-interval').value);
+        if (ms) {
+            checkService();
+            heartbeat = setInterval(checkService, ms);
+        }
+    };
+})();
     </script>
 </body>
 </html>

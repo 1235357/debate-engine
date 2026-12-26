@@ -1,0 +1,142 @@
+// Run from the repository root. All fetches stay in memory.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const {JSDOM} = require('jsdom');
+
+const html = readFileSync(join(__dirname, '../demo/index.html'), 'utf8');
+const ok = data => ({ok: true, json: async () => data});
+const sample = (task = 'CODE_REVIEW') => ({
+  final_conclusion: '<em>Check the input.</em>', consensus_confidence: .8, partial_return: false,
+  critiques_summary: [{role_id: 'A', evidence:'<b>text only</b>', suggested_fix:'raise an error',
+    target_area:'negative input', severity:'MAJOR', defect_type:'FACTUAL_ERROR', confidence:.7}],
+  debate_metadata: {models_used:['test model'], task_type:task, quorum_achieved:true,
+    termination_reason:'COMPLETED', rounds_completed:1, total_cost_usd:.003, total_latency_ms:48}
+});
+function page(t) {
+  const calls = [], queue = [];
+  const dom = new JSDOM(html, {
+    url:'https://example.test/debate-engine/', runScripts:'dangerously',
+    beforeParse(w) {
+      w.fetch = async (url, opt) => {
+        calls.push([new URL(url).pathname, opt.body && JSON.parse(opt.body)]);
+        return queue.shift()();
+      };
+    }
+  });
+  t.after(() => dom.window.close());
+  const $ = id => dom.window.document.getElementById(id);
+  return {calls, queue, $, doc:dom.window.document, send:() => $('submit-btn').onclick()};
+}
+
+test('all three illustrations run locally and distinguish the threshold from comments', t => {
+  const {doc, $, calls} = page(t);
+  for (const [i, expected] of [['2 / 3','2'],['2 / 3','1'],['1 / 3','1']].entries()) {
+    const button = doc.querySelector('[data-case="'+i+'"]');
+    button.click();
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual([$('qualify').textContent,$('parsed').textContent],expected);
+  }
+  assert.equal(calls.length,0);
+});
+
+test('explicit modes preserve the text and agree with the request preview', async t => {
+  const {doc,$,calls,queue,send} = page(t);
+  const input = '   def f():\n     return 0\n';
+  for (const [id,task] of [['code','CODE_REVIEW'],['rag','RAG_VALIDATION'],['arch','ARCHITECTURE_DECISION']]) {
+    doc.querySelector('[data-preset="'+id+'"]').click();
+    assert.equal($('task-type').value,task);
+    $('input-content').value = input;
+    $('input-content').oninput();
+    assert.ok($('receipt').hidden && $('auto-model').hidden);
+    queue.push(() => ok(sample(task)));
+    await send();
+    const expected = {content:input,task_type:task};
+    assert.deepEqual(calls.at(-1), ['/api/quick-critique',expected]);
+    assert.equal($('payload').textContent,'POST /api/quick-critique\n'+JSON.stringify(expected,null,2));
+    assert.equal($('report-title').textContent,'Review summary');
+    assert.equal($('metric-agents').textContent,'1');
+    assert.equal($('metric-confidence').textContent,'80%');
+    assert.equal($('chat-messages').querySelector('em,b'),null);
+    assert.match($('chat-messages').textContent,/<b>text only/);
+  }
+});
+
+test('only automatic review sends a model, one request at a time', async t => {
+  const {calls,queue,$,send} = page(t);
+  $('task-type').value = 'AUTO';
+  $('task-type').onchange();
+  assert.equal($('auto-model').hidden,false);
+  let done;
+  queue.push(() => new Promise(resolve => { done = resolve; }));
+  const first = send();
+  await send();
+  assert.equal(calls.length,1);
+  assert.ok($('input-content').disabled && $('submit-btn').disabled);
+  assert.deepEqual(calls[0],['/api/chat',{messages:[{role:'user',content:$('input-content').value}], model:$('model-select').value}]);
+  done(ok(sample('GENERAL_CRITIQUE')));
+  await first;
+  assert.match($('chat-messages').textContent,/GENERAL_CRITIQUE/);
+  $('model-select').onchange();
+  assert.ok($('receipt').hidden && !$('submit-btn').disabled);
+});
+
+test('failed reruns never show old metrics or a stale verdict, and a retry works', async t => {
+  const {queue,$,send} = page(t);
+  const original = $('input-content').value;
+  for (const fail of [() => ({ok:false,status:503}), () => {throw Error('offline');},
+    () => ({ok:true,json:async()=>JSON.parse('{')}),
+    () => ok(sample('RAG_VALIDATION')), () => ok({...sample(),consensus_confidence:null}),
+    () => ok({...sample(),critiques_summary:[null]})]) {
+    queue.push(() => ok(sample()),fail);
+    await send();
+    assert.equal($('metric-time').textContent,'48 ms');
+    await send();
+    assert.ok($('receipt').hidden);
+    for (const id of ['metric-agents','metric-time','metric-confidence','metric-cost','report-title','chat-messages']) {
+      assert.equal($(id).textContent,'');
+    }
+    assert.equal($('status-message').dataset.kind,'error');
+    assert.equal($('input-content').value,original);
+    assert.equal($('submit-btn').disabled,false);
+  }
+});
+
+test('a stop with no comments can also have partial_return false', async t => {
+  const {queue,$,send} = page(t);
+  for (const partial of [true,false]) {
+    const data = sample();
+    data.partial_return = partial;
+    if (!partial) data.critiques_summary = [];
+    Object.assign(data.debate_metadata,{quorum_achieved:false,termination_reason: partial?'QUORUM_FAILED':'COST_BUDGET_EXCEEDED'});
+    queue.push(() => ok(data));
+    await send();
+    assert.equal($('metric-confidence').textContent,'—');
+    assert.equal($('report-title').textContent,partial?'Partial review':'No readable comments');
+    assert.ok($('chat-messages').textContent.includes(data.debate_metadata.termination_reason));
+  }
+});
+
+test('a late health response cannot replace a review error', async t => {
+  const {queue,$,send} = page(t);
+  let done;
+  queue.push(() => new Promise(resolve => { done = resolve; }), () => ({ok:false,status:503}));
+  const check = $('check-connection').onclick();
+  await send();
+  done(ok({status:'ok'}));
+  await check;
+  assert.match($('heartbeat-status').textContent,/reachable/);
+  assert.match($('status-message').textContent,/unavailable/);
+});
+
+test('a failed judge can return a false flag even after the minimum was met', async t => {
+  const {queue,$,send} = page(t);
+  const data = sample();
+  data.partial_return = true;
+  Object.assign(data.debate_metadata,{quorum_achieved:false,termination_reason:'JUDGE_FAILED'});
+  queue.push(() => ok(data));
+  await send();
+  assert.match($('chat-messages').textContent,/judge failed after the calls qualified/);
+  assert.equal($('metric-confidence').textContent,'—');
+});
