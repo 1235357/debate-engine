@@ -403,8 +403,17 @@
             .masthead-nav .paper-variant-btn {margin-left:auto;min-width:44px;min-height:44px;justify-content:center;padding:0}
             .masthead-nav .paper-swatch-label {display:none}
             .line-code strong {display:block}
-            #replay .choices {display:grid;grid-template-columns:repeat(3,1fr)}
-            #replay .choices button {line-height:1.25;font-size:.83rem;padding:.35rem .18rem;overflow-wrap:anywhere}
+            #replay .choices {align-items:stretch}
+            #replay .choices button {
+                flex:1 1 0;
+                min-inline-size:min-content;
+                min-block-size:44px;
+                line-height:1.25;
+                font-size:.83rem;
+                padding:.35rem .18rem;
+                overflow-wrap:normal;
+                text-wrap:balance;
+            }
         }
     </style>
 </head>
