@@ -20,6 +20,7 @@ from debate_engine.api.middleware import RequestLoggingMiddleware, setup_logging
 from debate_engine.orchestration import DebateOrchestrator, QuickCritiqueEngine
 from debate_engine.providers.config import ProviderConfig
 from debate_engine.schemas import (
+    ConsensusSchema,
     CritiqueConfigSchema,
     DebateConfigSchema,
     TaskType,
@@ -344,6 +345,47 @@ class CritiqueRequest(BaseModel):
     task_type: str = "CODE_REVIEW"
 
 
+def _browser_review(consensus: ConsensusSchema) -> dict[str, Any]:
+    """Both browser routes expose the same counts and omit raw model responses."""
+    return {
+        "final_conclusion": consensus.final_conclusion,
+        "consensus_confidence": consensus.consensus_confidence,
+        "critiques_summary": [
+            {
+                "role_id": c.role_id,
+                "severity": c.severity.value,
+                "target_area": c.target_area,
+                "defect_type": c.defect_type,
+                "evidence": c.evidence,
+                "suggested_fix": c.suggested_fix,
+                "confidence": c.confidence,
+                "is_devil_advocate": getattr(c, "is_devil_advocate", False),
+            }
+            for c in consensus.critiques_summary
+        ],
+        "debate_metadata": {
+            "request_id": consensus.debate_metadata.request_id,
+            "task_type": consensus.debate_metadata.task_type.value,
+            "provider_mode": consensus.debate_metadata.provider_mode.value,
+            "rounds_completed": consensus.debate_metadata.rounds_completed,
+            "total_cost_usd": consensus.debate_metadata.total_cost_usd,
+            "total_latency_ms": consensus.debate_metadata.total_latency_ms,
+            "models_used": consensus.debate_metadata.models_used,
+            "quorum_achieved": consensus.debate_metadata.quorum_achieved,
+            "qualifying_reviews": getattr(consensus.debate_metadata, "qualifying_reviews", None),
+            "readable_critiques": getattr(consensus.debate_metadata, "readable_critiques", None),
+            "termination_reason": consensus.debate_metadata.termination_reason.value,
+            "parse_attempts_total": consensus.debate_metadata.parse_attempts_total,
+        },
+        "adopted_contributions": consensus.adopted_contributions,
+        "rejected_positions": consensus.rejected_positions,
+        "remaining_disagreements": consensus.remaining_disagreements,
+        "disagreement_confirmation": consensus.disagreement_confirmation,
+        "preserved_minority_opinions": consensus.preserved_minority_opinions,
+        "partial_return": consensus.partial_return,
+    }
+
+
 @app.post("/api/chat")
 async def chat(request: ChatRequest):
     """Chat endpoint using DebateEngine with full multi-agent transparency."""
@@ -379,44 +421,7 @@ async def chat(request: ChatRequest):
             raise HTTPException(status_code=503, detail="DebateEngine not initialized. Please check API key configuration.")
         consensus = await _maybe_await(engine.critique, config)
 
-        # Convert to dict for JSON response
-        result = {
-            "final_conclusion": consensus.final_conclusion,
-            "consensus_confidence": consensus.consensus_confidence,
-            "critiques_summary": [
-                {
-                    "role_id": c.role_id,
-                    "severity": c.severity.value,
-                    "target_area": c.target_area,
-                    "defect_type": c.defect_type,
-                    "evidence": c.evidence,
-                    "suggested_fix": c.suggested_fix,
-                    "confidence": c.confidence,
-                    "is_devil_advocate": getattr(c, "is_devil_advocate", False),
-                }
-                for c in consensus.critiques_summary
-            ],
-            "debate_metadata": {
-                "request_id": consensus.debate_metadata.request_id,
-                "task_type": consensus.debate_metadata.task_type.value,
-                "provider_mode": consensus.debate_metadata.provider_mode.value,
-                "rounds_completed": consensus.debate_metadata.rounds_completed,
-                "total_cost_usd": consensus.debate_metadata.total_cost_usd,
-                "total_latency_ms": consensus.debate_metadata.total_latency_ms,
-                "models_used": consensus.debate_metadata.models_used,
-                "quorum_achieved": consensus.debate_metadata.quorum_achieved,
-                "termination_reason": consensus.debate_metadata.termination_reason.value,
-                "parse_attempts_total": consensus.debate_metadata.parse_attempts_total,
-            },
-            "adopted_contributions": consensus.adopted_contributions,
-            "rejected_positions": consensus.rejected_positions,
-            "remaining_disagreements": consensus.remaining_disagreements,
-            "disagreement_confirmation": consensus.disagreement_confirmation,
-            "preserved_minority_opinions": consensus.preserved_minority_opinions,
-            "partial_return": consensus.partial_return,
-        }
-
-        return result
+        return _browser_review(consensus)
     except HTTPException:
         raise
     except Exception as e:
@@ -452,44 +457,7 @@ async def quick_critique_api(request: CritiqueRequest):
             raise HTTPException(status_code=503, detail="DebateEngine not initialized. Please check API key configuration.")
         consensus = await _maybe_await(engine.critique, config)
 
-        # Convert to dict for JSON response
-        result = {
-            "final_conclusion": consensus.final_conclusion,
-            "consensus_confidence": consensus.consensus_confidence,
-            "critiques_summary": [
-                {
-                    "role_id": c.role_id,
-                    "severity": c.severity.value,
-                    "target_area": c.target_area,
-                    "defect_type": c.defect_type,
-                    "evidence": c.evidence,
-                    "suggested_fix": c.suggested_fix,
-                    "confidence": c.confidence,
-                    "is_devil_advocate": getattr(c, "is_devil_advocate", False),
-                }
-                for c in consensus.critiques_summary
-            ],
-            "debate_metadata": {
-                "request_id": consensus.debate_metadata.request_id,
-                "task_type": consensus.debate_metadata.task_type.value,
-                "provider_mode": consensus.debate_metadata.provider_mode.value,
-                "rounds_completed": consensus.debate_metadata.rounds_completed,
-                "total_cost_usd": consensus.debate_metadata.total_cost_usd,
-                "total_latency_ms": consensus.debate_metadata.total_latency_ms,
-                "models_used": consensus.debate_metadata.models_used,
-                "quorum_achieved": consensus.debate_metadata.quorum_achieved,
-                "termination_reason": consensus.debate_metadata.termination_reason.value,
-                "parse_attempts_total": consensus.debate_metadata.parse_attempts_total,
-            },
-            "adopted_contributions": consensus.adopted_contributions,
-            "rejected_positions": consensus.rejected_positions,
-            "remaining_disagreements": consensus.remaining_disagreements,
-            "disagreement_confirmation": consensus.disagreement_confirmation,
-            "preserved_minority_opinions": consensus.preserved_minority_opinions,
-            "partial_return": consensus.partial_return,
-        }
-
-        return result
+        return _browser_review(consensus)
     except HTTPException:
         raise
     except Exception as e:

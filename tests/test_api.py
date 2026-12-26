@@ -161,6 +161,8 @@ async def test_chat_endpoint(client: TestClient):
         assert response.status_code == 200
         data = response.json()
         assert data["final_conclusion"] == "Test chat conclusion"
+        assert data["debate_metadata"]["qualifying_reviews"] is None
+        assert data["debate_metadata"]["readable_critiques"] is None
         assert data["consensus_confidence"] == 0.9
         get_keys.assert_called_once_with()
         engine_cls.assert_called_once()
@@ -237,4 +239,6 @@ async def test_quick_critique_api_endpoint(client: TestClient):
         assert response.status_code == 200
         data = response.json()
         assert data["final_conclusion"] == "Test API conclusion"
+        assert data["debate_metadata"]["qualifying_reviews"] is None
+        assert data["debate_metadata"]["readable_critiques"] is None
         assert data["consensus_confidence"] == 0.8
