@@ -37,6 +37,9 @@ test('all four illustrations run locally and distinguish the threshold from comm
     button.click();
     assert.equal(button.getAttribute('aria-pressed'), 'true');
     assert.deepEqual([$('qualify').textContent,$('parsed').textContent],expected);
+    const contributors = id => [...$(id).querySelectorAll('.included')].map(cell => cell.textContent).join('');
+    assert.equal(contributors('counted-roles'), ['AB','AB','A','AB'][i]);
+    assert.equal(contributors('readable-roles'), ['AB','A','A',''][i]);
     assert.equal($('judge-input').textContent, ['Judge gets two usable reviews','Judge gets one usable review','Judge skipped','Judge skipped'][i]);
   }
   assert.equal(calls.length,0);
