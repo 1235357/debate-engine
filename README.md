@@ -6,11 +6,11 @@
 
 [Interactive quorum lab](https://1235357.github.io/debate-engine/) · [Case study](https://1235357.github.io/projects/debate-engine.html) · [Package source](src/debate_engine/) · [API routes](src/debate_engine/api/server.py)
 
-DebateEngine runs three concurrent reviewer roles (including a devil's advocate by default) against the same code, RAG answer, or design, validates each reply against a Pydantic v2 `CritiqueSchema`, anonymizes role labels before the judge, and preserves minority dissent alongside a SARIF 2.1.0 export.
+Three reviewers look at the same code, answer or design. Two reply. If neither reply contains a readable critique, what can the judge compare?
 
-## Why two completed calls can still skip the judge
+## When the judge has to wait
 
-The [quorum gate](src/debate_engine/orchestration/base.py) counts both `SUCCESS` and `PARSE_FAILED` replies toward its call threshold of `2`, while the [judge gate](src/debate_engine/orchestration/evidence.py) separately requires at least `1` schema-parsed critique. Try all four branches offline in the [browser replay](https://1235357.github.io/debate-engine/?reply=unreadable#replay):
+Open [two unreadable replies](https://1235357.github.io/debate-engine/?reply=neither#replay), then choose **Two timeouts**. The judge skips both rounds for different reasons. First there is nothing to read. Then there is a suggestion, but only one reviewer has answered.
 
 ![Why two completed model calls can still skip the judge](docs/figures/quorum-vs-readable-gate.svg)
 
@@ -19,11 +19,11 @@ The [quorum gate](src/debate_engine/orchestration/base.py) counts both `SUCCESS`
 | Final round replies (C timed out) | `qualifying_reviews` | `readable_critiques` | Engine outcome |
 | --- | ---: | ---: | --- |
 | A and B parse cleanly | `2` | `2` | Judge synthesizes both critiques |
-| A parses; B fails JSON parsing | `2` | `1` | Judge weighs A and notes 1 missing reply |
+| A parses, B fails JSON parsing | `2` | `1` | The judge receives A’s suggestion |
 | Both A and B fail JSON parsing | `2` | `0` | Skip judge → `NO_READABLE_CRITIQUES` |
 | A parses; B also times out | `1` | `1` | Return A's finding with `QUORUM_FAILED` |
 
-Always read `debate_metadata.qualifying_reviews`, `readable_critiques`, `partial_return`, and `termination_reason` together. If the judge fails after quorum (`JUDGE_FAILED`), surviving critiques stay attached with `consensus_confidence = 0` and `quorum_achieved = false`.
+The [reply count](src/debate_engine/orchestration/base.py) includes `SUCCESS` and `PARSE_FAILED`. The [second check](src/debate_engine/orchestration/evidence.py) requires a critique that matches `CritiqueSchema`. In a saved run, compare `debate_metadata.qualifying_reviews` and `readable_critiques` with `partial_return` and `termination_reason`. If the judge fails after quorum (`JUDGE_FAILED`), surviving critiques stay attached with `consensus_confidence = 0` and `quorum_achieved = false`.
 
 ## Quick Start
 

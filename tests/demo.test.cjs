@@ -40,6 +40,10 @@ test('all four illustrations run locally and distinguish the threshold from comm
     const contributors = id => [...$(id).querySelectorAll('.included')].map(cell => cell.textContent).join('');
     assert.equal(contributors('counted-roles'), ['AB','AB','A','AB'][i]);
     assert.equal(contributors('readable-roles'), ['AB','A','A',''][i]);
+    assert.equal($('quorum-check').dataset.met, String(i !== 2));
+    assert.equal($('parse-check').dataset.met, String(i !== 3));
+    assert.equal($('quorum-check').textContent, i === 2 ? 'One reply short' : 'Enough replies');
+    assert.equal($('parse-check').textContent, i === 3 ? 'No usable text' : 'Usable text');
     assert.equal($('judge-input').textContent, ['Judge gets two usable reviews','Judge gets one usable review','Judge skipped','Judge skipped'][i]);
   }
   assert.equal(calls.length,0);
