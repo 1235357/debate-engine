@@ -1,0 +1,76 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="quorum-vs-readable" name="Quorum vs Readable Critiques">
+    <mxGraphModel dx="1160" dy="640" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1160" pageHeight="640" background="#F7F5F0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="hdr_title" value="&lt;b&gt;Why Two Completed Model Calls Can Still Skip the Judge&lt;/b&gt;" style="role=header;fillColor=none;strokeColor=none;fontSize=21;fontColor=#1B1E23;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="1100" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hdr_sub" value="DebateEngine separates provider call completion (quorum &gt;= 2) from schema-parsed critiques (readable &gt;= 1) before invoking the judge." style="role=header;fillColor=none;strokeColor=none;fontSize=13;fontColor=#525B6B;align=left;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="30" y="48" width="1100" height="22" as="geometry" />
+        </mxCell>
+
+        <mxCell id="zone_roles" value="&lt;b&gt;1 · Reviewer Roles&lt;/b&gt;" style="container=1;rounded=1;fillColor=#EEF4FF;strokeColor=#93C5FD;strokeWidth=1.5;fontSize=15;fontColor=#1E3A8A;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="84" width="336" height="492" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_counts" value="&lt;b&gt;2 · Quorum &amp; Schema Gate&lt;/b&gt;" style="container=1;rounded=1;fillColor=#FEF9E7;strokeColor=#FDE047;strokeWidth=1.5;fontSize=15;fontColor=#854D0E;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="398" y="84" width="356" height="492" as="geometry" />
+        </mxCell>
+        <mxCell id="zone_verdict" value="&lt;b&gt;3 · Judge or Honest Stop&lt;/b&gt;" style="container=1;rounded=1;fillColor=#ECFDF3;strokeColor=#86EFAC;strokeWidth=1.5;fontSize=15;fontColor=#166534;align=left;verticalAlign=top;spacingTop=10;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="786" y="84" width="344" height="492" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r1" value="&lt;b&gt;&lt;font color='#1B1E23' style='font-size:15px'&gt;Reviewer A · SUCCESS&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color='#2E3440' style='font-size:13px'&gt;Valid Pydantic CritiqueSchema&lt;br&gt;SQL query · Severity: CRITICAL&lt;/font&gt;" style="rounded=1;fillColor=#FFFDF9;strokeColor=#D6D1C4;strokeWidth=1.4;accentColor=#1D4ED8;fontSize=13;fontColor=#2E3440;align=left;verticalAlign=top;spacingTop=11;spacingLeft=16;" vertex="1" parent="zone_roles">
+          <mxGeometry x="16" y="50" width="304" height="126" as="geometry" />
+        </mxCell>
+        <mxCell id="b01" value="01" style="ellipse=1;aspect=fixed;stepBadge=1;fillColor=#1D4ED8;strokeColor=#FFFDF9;strokeWidth=2;fontSize=12;fontColor=#FFFDF9;fontStyle=1;" vertex="1" parent="zone_roles">
+          <mxGeometry x="288" y="38" width="26" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r2" value="&lt;b&gt;&lt;font color='#1B1E23' style='font-size:15px'&gt;Reviewer B · PARSE_FAILED&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color='#2E3440' style='font-size:13px'&gt;Model returned malformed JSON&lt;br&gt;Counts toward quorum, 0 findings&lt;/font&gt;" style="rounded=1;fillColor=#FFFDF9;strokeColor=#D6D1C4;strokeWidth=1.4;accentColor=#CA8A04;fontSize=13;fontColor=#2E3440;align=left;verticalAlign=top;spacingTop=11;spacingLeft=16;" vertex="1" parent="zone_roles">
+          <mxGeometry x="16" y="198" width="304" height="126" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r3" value="&lt;b&gt;&lt;font color='#1B1E23' style='font-size:15px'&gt;Advocate C · TIMEOUT&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color='#2E3440' style='font-size:13px'&gt;Provider timed out before reply&lt;br&gt;Excluded from call &amp; schema counts&lt;/font&gt;" style="rounded=1;fillColor=#FFFDF9;strokeColor=#FCA5A5;strokeWidth=1.4;dashed=1;accentColor=#B91C1C;fontSize=13;fontColor=#2E3440;align=left;verticalAlign=top;spacingTop=11;spacingLeft=16;" vertex="1" parent="zone_roles">
+          <mxGeometry x="16" y="346" width="304" height="126" as="geometry" />
+        </mxCell>
+
+        <mxCell id="q1" value="&lt;b&gt;&lt;font color='#1B1E23' style='font-size:15px'&gt;Qualifying Calls Counter&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color='#2E3440' style='font-size:13px'&gt;Counts SUCCESS + PARSE_FAILED&lt;br&gt;A + B = 2 / 3 (quorum met)&lt;br&gt;If &lt; 2 -&gt; QUORUM_FAILED&lt;/font&gt;" style="rounded=1;fillColor=#FFFDF9;strokeColor=#D6D1C4;strokeWidth=1.4;accentColor=#CA8A04;fontSize=13;fontColor=#2E3440;align=left;verticalAlign=top;spacingTop=11;spacingLeft=16;" vertex="1" parent="zone_counts">
+          <mxGeometry x="16" y="64" width="324" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="b02" value="02" style="ellipse=1;aspect=fixed;stepBadge=1;fillColor=#CA8A04;strokeColor=#FFFDF9;strokeWidth=2;fontSize=12;fontColor=#FFFDF9;fontStyle=1;" vertex="1" parent="zone_counts">
+          <mxGeometry x="308" y="52" width="26" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="q2" value="&lt;b&gt;&lt;font color='#1B1E23' style='font-size:15px'&gt;Readable Critiques Filter&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color='#2E3440' style='font-size:13px'&gt;Requires CritiqueSchema &gt;= 1&lt;br&gt;Replaces role IDs; keeps advocate&lt;br&gt;If 0 -&gt; NO_READABLE_CRITIQUES&lt;/font&gt;" style="rounded=1;fillColor=#FFFDF9;strokeColor=#D6D1C4;strokeWidth=1.4;accentColor=#EA580C;fontSize=13;fontColor=#2E3440;align=left;verticalAlign=top;spacingTop=11;spacingLeft=16;" vertex="1" parent="zone_counts">
+          <mxGeometry x="16" y="276" width="324" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="b03" value="03" style="ellipse=1;aspect=fixed;stepBadge=1;fillColor=#EA580C;strokeColor=#FFFDF9;strokeWidth=2;fontSize=12;fontColor=#FFFDF9;fontStyle=1;" vertex="1" parent="zone_counts">
+          <mxGeometry x="308" y="264" width="26" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="v1" value="&lt;b&gt;&lt;font color='#1B1E23' style='font-size:15px'&gt;Anonymized Judge Verdict&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color='#2E3440' style='font-size:13px'&gt;Weighs readable findings + gaps&lt;br&gt;Preserves dissent &amp; CIS score&lt;br&gt;Outputs Consensus or SARIF&lt;/font&gt;" style="rounded=1;fillColor=#FFFDF9;strokeColor=#D6D1C4;strokeWidth=1.4;accentColor=#15803D;fontSize=13;fontColor=#2E3440;align=left;verticalAlign=top;spacingTop=11;spacingLeft=16;" vertex="1" parent="zone_verdict">
+          <mxGeometry x="16" y="64" width="312" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="b04" value="04" style="ellipse=1;aspect=fixed;stepBadge=1;fillColor=#15803D;strokeColor=#FFFDF9;strokeWidth=2;fontSize=12;fontColor=#FFFDF9;fontStyle=1;" vertex="1" parent="zone_verdict">
+          <mxGeometry x="296" y="52" width="26" height="26" as="geometry" />
+        </mxCell>
+
+        <mxCell id="v2" value="&lt;b&gt;&lt;font color='#1B1E23' style='font-size:15px'&gt;Partial / Stop Envelope&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font color='#2E3440' style='font-size:13px'&gt;Retains surviving findings&lt;br&gt;Confidence=0 on JUDGE_FAILED&lt;br&gt;Raw payloads never leaked&lt;/font&gt;" style="rounded=1;fillColor=#FFFDF9;strokeColor=#FCA5A5;strokeWidth=1.4;dashed=1;accentColor=#B91C1C;fontSize=13;fontColor=#2E3440;align=left;verticalAlign=top;spacingTop=11;spacingLeft=16;" vertex="1" parent="zone_verdict">
+          <mxGeometry x="16" y="276" width="312" height="176" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ed1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1D4ED8;strokeWidth=2;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.35;" edge="1" parent="1" source="r1" target="q1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ed2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#CA8A04;strokeWidth=2;exitX=1.0;exitY=0.5;entryX=0.0;entryY=0.75;" edge="1" parent="1" source="r2" target="q1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ed3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#CA8A04;strokeWidth=2;exitX=0.5;exitY=1.0;entryX=0.5;entryY=0.0;" edge="1" parent="1" source="q1" target="q2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ed4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#15803D;strokeWidth=2;exitX=1.0;exitY=0.35;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="q2" target="v1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="ed5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#B91C1C;strokeWidth=2;dashed=1;dashPattern=6 4;exitX=1.0;exitY=0.7;entryX=0.0;entryY=0.5;" edge="1" parent="1" source="q2" target="v2"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="ftr_legend" value="Read debate_metadata.qualifying_reviews alongside readable_critiques and termination_reason." style="role=footer;rounded=1;fillColor=#EFECE4;strokeColor=#D6D1C4;fontSize=13;fontColor=#525B6B;align=left;verticalAlign=middle;spacingLeft=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="592" width="1100" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
